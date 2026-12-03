@@ -61,3 +61,7 @@ npm run build:single -- the-case-and-the-clue # -> "dist/The Case and The Clue.h
 ```
 
 The demo on GitHub Pages is built and deployed by [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to `main`.
+
+## License
+
+© 2026 Ryan Onymous. All rights reserved. The code is public so you can read it and try the demo, but it is not open source. See [LICENSE](LICENSE).
