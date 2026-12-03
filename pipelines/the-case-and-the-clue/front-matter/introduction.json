@@ -1,0 +1,21 @@
+{
+  "_note": "PER-TITLE. The opening note.\n\nTHIS COPY IS THE AUTHOR'S OWN, supplied verbatim 2026-08-10, replacing the earlier drafted version. DO NOT REPHRASE WITHOUT ASKING — same standing rule as Book Two's introduction.json and Book Three's afterword. ONE authorised correction was made: 'the only clues available us' -> 'available to us' (a dropped word, not a style choice).\n\nDELIBERATELY SHORT — the author's brief for the demo was 'a simple story, enough framing to make sense, not a whole premise'. Six short beats and out. Resist growing this into a Keeper's Note; the paid titles carry the story, this one carries the app.\n\nSTANDS APART FROM THE TRILOGY. The narrator is NOT the Keeper of the Creatures and the Koala does not appear. Nothing here may reference Book One's answer, Book Two's answer or Book Three's answer, or hint at any of the three answers — a reader may meet this book first, and it is a shop window for titles they have not read.\n\nSPELLING: 'guestbook', one word, matching the author's copy here and in the solve-screen afterword. front-matter/how-to-read.json and the generated clue page follow the same spelling.\n\nDoes NOT name the killer. export_book_json.py hard-fails if 'Tristan' appears anywhere in the front matter.",
+  "tocTitle": "The Case",
+  "blocks": [
+    {"id": "fm-intro-h", "type": "heading", "text": "THE CASE"},
+
+    {"id": "fm-intro-1", "type": "paragraph", "dropCap": true, "text": "There are 1000 names in this book... one of them is a killer!"},
+
+    {"id": "fm-intro-2", "type": "paragraph", "text": "Last night, in a house with a great many guests in it, somebody was murdered. Come morning the only clues available to us were the guestbook they had all signed, and a set of 7 cryptic clues."},
+
+    {"id": "fm-intro-3", "type": "paragraph", "text": "There are no character descriptions, no alibis and no account of who was where. Only a thousand names, each one written once and described by the clues."},
+
+    {"id": "fm-intro-4", "type": "paragraph", "text": "It is not much to go on but it is enough."},
+
+    {"id": "fm-intro-5", "type": "paragraph", "text": "Read the clues and cross out everybody they rule out until one name is left standing on its own."},
+
+    {"id": "fm-intro-6", "type": "paragraph", "runs": [
+      {"type": "strong", "text": "That one is our killer."}
+    ]}
+  ]
+}

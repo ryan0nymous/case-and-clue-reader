@@ -1,0 +1,163 @@
+/* Mystery Reader — global base styles.
+ *
+ * iOS 16.7.16 rules for this file (and all CSS in this project):
+ *   - NO CSS native nesting (Safari 17.2+). Keep selectors flat.
+ *   - Use the `--vh` custom-property workaround for full-height layout instead of
+ *     bare `100vh`, because mobile Safari's dynamic address bar makes `100vh`
+ *     taller than the visible viewport. `--vh` is set from JS (see note below) or
+ *     you may use `100dvh` — dvh is supported from Safari 15.4, so it is safe here.
+ *   - Respect safe-area insets for the notch / home indicator.
+ */
+
+/* THEME TOKENS — the dark ("night") theme. Every colour in the app resolves from here,
+   so a second theme is a matter of redefining these, not editing modules.
+   `*-rgb` tokens hold a bare "r, g, b" triplet so callers can keep their own alpha:
+   rgba(var(--tint-rgb), 0.08). That keeps every existing translucency EXACTLY as it
+   was while making the underlying colour themeable. */
+:root {
+  color-scheme: dark; /* native scrollbars / form controls follow the theme */
+
+  --color-bg: #1a1a1a;
+  --color-surface: #232323;
+  --color-ink: #e8e2d0;
+  --color-ink-dim: #a9a293;
+  --color-accent: #c8a24a;
+
+  /* Ink that sits ON an accent fill (badges, filled buttons). */
+  --color-on-accent: #16150f;
+  /* Ink on a HIGHLIGHT fill — separate from on-accent because a highlight is light in
+     BOTH themes (so this stays dark), while the accent itself darkens on paper. */
+  --color-on-highlight: #16150f;
+  /* Ink on a DANGER fill — danger is light on night, dark on paper, so this flips. */
+  --color-on-danger: #16150f;
+  /* Selected/active control surface. */
+  --color-surface-active: #2e2a20;
+  /* Warning + destructive (exclusions, undo bar). */
+  --color-danger: #e08a8a;
+  /* Default cross-out stroke when a mark carries no colour of its own. */
+  --color-strike-default: #e05a5a;
+
+  /* Translucency bases (bare triplets — callers supply alpha). */
+  --tint-rgb: 255, 255, 255; /* hairlines/borders: lifts off a dark ground */
+  --shadow-rgb: 0, 0, 0; /* drop shadows + modal backdrops */
+  --accent-rgb: 200, 162, 74; /* = --color-accent */
+  --danger-rgb: 224, 138, 138; /* = --color-danger */
+  --strike-rgb: 224, 90, 90; /* = --color-strike-default */
+  --scrim-rgb: 10, 10, 12; /* wash over an excluded page */
+  --surface-float-rgb: 28, 26, 19; /* translucent floating panel (pinned clues) */
+  --surface-raised-rgb: 40, 38, 30; /* raised control on top of a wash */
+  --on-accent-rgb: 22, 21, 15; /* = --color-on-accent */
+
+  /* Highlight fills. Indirected through tokens so the paper theme can deepen them —
+     pastels tuned for a dark ground wash out on cream. (The saturated line/ring +
+     bookmark palette is NOT indirected: those read well on both grounds.) */
+  --hl-yellow: #f2d675;
+  --hl-green: #93d59a;
+  --hl-blue: #8fbdf0;
+  --hl-pink: #f0a3c4;
+
+  --page-max-width: 40rem;
+  --reading-font: Georgia, 'Times New Roman', 'Iowan Old Style', serif;
+  --ui-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ===== PAPER theme ========================================================
+   A warm cream page with soft dark ink — the "premium paperback" look. Only the
+   tokens change; no module CSS is theme-aware. Notable flips:
+   - `--tint-rgb` goes white -> black, so all ~35 hairlines become dark on paper
+     while keeping their individual alphas.
+   - The accent DARKENS (a light gold is invisible on cream), so ink sitting on an
+     accent/danger fill flips to light — while ink on a highlight stays dark.
+   - `--scrim-rgb` goes near-white: on a dark page "ruled out" reads as darkening,
+     on paper it reads as fading toward the page.                             */
+:root[data-theme='paper'] {
+  color-scheme: light;
+
+  --color-bg: #f6f1e7; /* warm cream page */
+  --color-surface: #fffcf5; /* raised panel — lighter than the page */
+  --color-ink: #2f2a23; /* soft warm near-black, not pure black */
+  --color-ink-dim: #6f675c;
+  --color-accent: #8c6d21; /* deep antique gold, readable on cream */
+
+  --color-on-accent: #fdfaf2; /* light ink on the now-dark accent fill */
+  --color-on-highlight: #2f2a23; /* highlights stay light -> dark ink */
+  --color-on-danger: #fdfaf2; /* danger is dark on paper -> light ink */
+  --color-surface-active: #ece2cc; /* selected control: a deeper cream */
+  --color-danger: #b8433c;
+  --color-strike-default: #c23b30;
+
+  --tint-rgb: 0, 0, 0; /* hairlines must now sit DARK on a light ground */
+  --shadow-rgb: 0, 0, 0;
+  --accent-rgb: 140, 109, 33; /* = --color-accent */
+  --danger-rgb: 184, 67, 60; /* = --color-danger */
+  --strike-rgb: 194, 59, 48; /* = --color-strike-default */
+  --scrim-rgb: 255, 252, 245; /* excluded pages FADE toward the page colour */
+  --surface-float-rgb: 255, 252, 245; /* frosted paper panel */
+  --surface-raised-rgb: 253, 249, 240;
+  --on-accent-rgb: 253, 250, 242; /* = --color-on-accent */
+
+  /* Deeper, more chromatic highlighter inks so they register on cream. */
+  --hl-yellow: #f7dc4a;
+  --hl-green: #93d986;
+  --hl-blue: #8bc4f2;
+  --hl-pink: #f49ac1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--ui-font);
+  -webkit-text-size-adjust: 100%; /* stop iOS auto-inflating text on rotate */
+}
+
+body {
+  /* Use dvh (Safari 15.4+) so the shell fills the *visible* viewport, address bar
+     included/excluded correctly. Fallback to vh for very old engines. */
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-shell {
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 2rem) 1.25rem
+    calc(env(safe-area-inset-bottom) + 2rem);
+}
+
+.app-shell__title {
+  font-family: var(--reading-font);
+  font-size: 1.75rem;
+  margin: 0 0 0.25rem;
+}
+
+.app-shell__note {
+  color: var(--color-ink-dim);
+  margin: 0 0 1.5rem;
+}
+
+.app-shell__ok {
+  color: var(--color-accent);
+}
+
+.app-shell__err {
+  color: var(--color-ink-dim);
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--color-surface);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}

@@ -1,0 +1,21 @@
+{
+  "_note": "The answerKey text fields for the in-app Solve screen. Kept in its own file (Book Three's convention) because it is reader-facing PROSE the author reviews, and burying prose in Python makes it hard to find. export_book_json.py reads this file and merges it into answerKey.\n\nguessPlaceholder IS SET DELIBERATELY. It defaults to \"Enter a creature's name…\" in the app, which is wrong for a cast of people.\n\nNO TRILOGY SPOILERS. This is the free demo and a reader may meet it first, so the afterword must not name Book One's answer, Book Two's answer or Book Three's answer, and must not describe any of their cases. It sells the shop instead.\n\nTHE victoryHeading, explanation AND afterword ARE THE AUTHOR'S OWN COPY, supplied verbatim 2026-08-10. DO NOT REPHRASE WITHOUT ASKING.\n\nvictorySub IS DELIBERATELY EMPTY (author 2026-08-10), cutting the line 'Tristan did it — and you found them in a thousand.' that sat between the heading and the reveal image. It MUST be the empty string and not simply omitted: SolveScreen.jsx falls back to a generic 'Congratulations, you found the killer! It was the {name}.' when the field is absent, so deleting the key would put a worse line back. The `!== undefined` check that makes an explicit '' suppress the line was added for this. ONE authorised correction was made: 'our etsy shop' -> 'our Etsy shop' (proper noun). THE ONE-LINE EXPLANATION IS DELIBERATE AND SETTLED (author 2026-08-10). An earlier draft walked through how Tristan satisfies each of the seven clues; it was proposed again as a teaching aid for a sampler and REJECTED outright: 'they don't need an explanation AFTER they've solved it. they know the solution satisfies all the clues, that's how they got here.' The solve screen is only reached by solving, so the walkthrough can only ever tell a reader what they just worked out themselves. Do not reinstate it and do not raise it again.\n\nVOICE: short sentences, plain diction, first person, no literary metaphor — the standing rule across all titles.\n\nWARNING, and it is a deliberate trade: this title ships with NO password gate, and the single-file build inlines answerKey. Anyone who views the page source can read the explanation below without solving anything. That is fine for a free sampler; it is precisely why the paid titles are gated.\n\nSIGN-OFF (author 2026-08-10): `signature` closes the afterword, with the logo image under it. BOTH ARE KEPT DELIBERATELY. It was put to the author that the logo already reads 'Case & Clue' and so the '- CaseAndClue' line above it says the same thing twice; the answer was to keep both as-is. Do not drop the line, and do not raise it again. The logo is NOT set here — export_book_json.py builds `signatureImage` as a data URI from assets/demo-signature.jpg, which the author supplies along with the cover and reveal art. If the logo never arrives the signature line still renders on its own; both halves are independent.\n\nrevealImage is NOT set here either: it is a data URI built at export time from assets/, and the art is supplied by the author.",
+
+  "answerKey": {
+    "victoryHeading": "You got them!",
+
+    "victorySub": "",
+
+    "guessPlaceholder": "Enter a name…",
+
+    "explanation": "The killer was Tristan!",
+
+    "afterword": "Nicely done.\n\nWith a thousand names, no witnesses, nothing to go on but spelling and guestbook positioning you still narrowed it down to one! That is the whole trick of it, and now you know how it is done.\n\nThis was a simple demo version of our interactive digital puzzle books.\n\nThe full cases are a good deal more expansive and complex. If you enjoyed the sampler, we have more waiting for you in our Etsy shop. Simply scan the QR code or tap the link on the last page and we'll see you there!\n\nThank you for playing, detective!",
+
+    "signature": "- CaseAndClue",
+
+    "wrongGuessText": "Not our killer. Keep working the clues.",
+
+    "wrongGuessHint": " Seven clues, a thousand names, and only one person who fits every one of them."
+  }
+}

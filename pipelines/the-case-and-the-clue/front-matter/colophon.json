@@ -1,0 +1,12 @@
+{
+  "_note": "PER-TITLE. Colophon / edition page.\n\nTHIS COPY IS THE AUTHOR'S OWN, supplied verbatim 2026-08-10. Three blocks, exactly as given: the italicised title line, the 'sample case' line, and the licence credit. The earlier draft's separate `author` block and its two-paragraph blurb were CUT because the author's supplied copy does not contain them — the title line now carries the brand itself. Do not reinstate them or rephrase these lines without asking.\n\nTHE NAMES ATTRIBUTION LINE IS NOT OPTIONAL. The first names come from the OpenGenderTracking globalnamedata compilation, whose DATA is licensed CC BY 3.0 (the underlying US SSA and UK ONS/NISRA/GRO birth records are public domain / Open Government Licence). CC BY requires attribution in anything derived from it. Do not delete fm-colo-3 without putting the credit somewhere else a reader can find it. See CLAUDE.md's 'Names corpus' section.\n\nThis is the free sampler, so the edition line says so plainly rather than pretending to be a paid title. Title line must stay in step with front-matter/title.json.",
+  "blocks": [
+    {"id": "fm-colo-title", "type": "paragraph", "runs": [
+      {"type": "emphasis", "text": "The Case and The Clue"},
+      {"type": "text", "text": " — a Case & Clue interactive detective puzzle book sampler"}
+    ]},
+    {"id": "fm-colo-2", "type": "paragraph", "text": "If you enjoy this sample case, you can find a link to our store with our collection of full cases at the end of the book!"},
+    {"id": "fm-colo-3", "type": "paragraph", "text": "The names in this book are drawn from the OpenGenderTracking globalnamedata compilation of public birth-name records, used under a Creative Commons Attribution 3.0 licence."},
+    {"id": "fm-colo-orn", "type": "ornament"}
+  ]
+}

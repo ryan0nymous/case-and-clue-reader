@@ -1,0 +1,157 @@
+/* reader-chrome — bottom launcher bar + generic bottom sheet.
+   Flat CSS (no native nesting; iOS 16.7.16 safe). Sheet is a positioned element +
+   class toggle (NOT <dialog>/popover — Safari 17+). */
+
+/* --- Bottom launcher bar ------------------------------------------------- */
+/* The bottom-most element, so it owns the home-indicator safe-area inset. A lean row
+   of launchers (undo/redo + Tools/Settings/Docs) that open sheets on demand. */
+.reader-launchbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 0.3rem;
+  border-top: 1px solid rgba(var(--tint-rgb), 0.08);
+  background: var(--color-bg);
+  padding: 0.3rem 0.4rem calc(env(safe-area-inset-bottom) + 0.25rem);
+}
+
+/* Undo/redo cluster sits at the left; the launchers fill the rest. */
+.reader-launchbar__undo {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+.reader-launchbar__group {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 0.3rem;
+}
+
+.launch-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+  padding: 0.2rem 0.1rem;
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.1);
+  border-radius: 7px;
+  color: var(--color-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.launch-btn__glyph {
+  font-family: var(--reading-font);
+  font-size: 1rem;
+  line-height: 1.1;
+}
+
+/* The Tools launcher reuses the mark glyph ("Aa") to preview the active tool. */
+.launch-btn--tools .mark-tool__glyph {
+  font-size: 0.9rem;
+}
+
+.launch-btn__label {
+  font-family: var(--ui-font);
+  font-size: 0.52rem;
+  letter-spacing: 0.02em;
+  color: var(--color-ink-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* --- Generic bottom sheet ------------------------------------------------ */
+.sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 56;
+  pointer-events: none;
+}
+
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--shadow-rgb), 0.55);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.sheet-layer.is-open {
+  pointer-events: auto;
+}
+
+.sheet-layer.is-open .sheet-backdrop {
+  opacity: 1;
+}
+
+.sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 82vh;
+  max-height: 82dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border-top: 1px solid rgba(var(--tint-rgb), 0.12);
+  border-radius: 14px 14px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  transform: translateY(100%);
+  transition: transform 240ms ease;
+}
+
+.sheet-layer.is-open .sheet {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .sheet-backdrop {
+    transition: none;
+  }
+}
+
+.sheet__head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1rem 0.3rem;
+}
+
+.sheet__title {
+  margin: 0;
+  font-family: var(--reading-font);
+  font-size: 1.2rem;
+  color: var(--color-ink);
+}
+
+.sheet__close {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.1rem;
+  color: var(--color-ink-dim);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sheet__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 0 0.75rem 1rem;
+}

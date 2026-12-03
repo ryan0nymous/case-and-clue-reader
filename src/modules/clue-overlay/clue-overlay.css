@@ -1,0 +1,412 @@
+/* clue-overlay — flat CSS (no native nesting; iOS 16.7.16 safe).
+   The drawer is a plain positioned element + class toggle, NOT <dialog> and NOT
+   the popover API (both Safari 17+). Animated with transform/opacity only. */
+
+/* --- Header button ------------------------------------------------------- */
+.clue-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 32px;
+  padding: 0.25rem 0.45rem;
+  font-family: var(--ui-font);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.14);
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.clue-button__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  font-size: 0.65rem;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-radius: 999px;
+}
+
+/* --- Drawer layer -------------------------------------------------------- */
+.clue-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.clue-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--shadow-rgb), 0.55);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.clue-layer.is-open {
+  pointer-events: auto;
+}
+
+.clue-layer.is-open .clue-backdrop {
+  opacity: 1;
+}
+
+.clue-drawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 78vh;
+  max-height: 78dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border-top: 1px solid rgba(var(--tint-rgb), 0.12);
+  border-radius: 14px 14px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  transform: translateY(100%);
+  transition: transform 240ms ease;
+}
+
+.clue-layer.is-open .clue-drawer {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clue-drawer,
+  .clue-backdrop {
+    transition: none;
+  }
+}
+
+.clue-drawer__head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1rem 0.3rem;
+}
+
+.clue-drawer__title {
+  margin: 0;
+  font-family: var(--reading-font);
+  font-size: 1.2rem;
+  color: var(--color-ink);
+}
+
+.clue-drawer__close {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.1rem;
+  color: var(--color-ink-dim);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.clue-drawer__hint {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 1rem 0.6rem;
+  font-family: var(--ui-font);
+  font-size: 0.75rem;
+  color: var(--color-ink-dim);
+}
+
+.clue-drawer__briefing {
+  flex: 0 0 auto;
+  margin: 0 1rem 0.7rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgba(var(--tint-rgb), 0.14);
+  border-radius: 0.55rem;
+  background: rgba(var(--accent-rgb), 0.06);
+}
+
+.clue-drawer__briefing-label {
+  margin: 0 0 0.35rem;
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.clue-drawer__briefing-intro {
+  margin: 0;
+  font-family: var(--reading-font);
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--color-ink);
+}
+
+.clue-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  list-style: none;
+  margin: 0;
+  padding: 0 0.5rem 1rem;
+}
+
+.clue-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid rgba(var(--tint-rgb), 0.06);
+}
+
+.clue-item.is-pinned {
+  background: rgba(var(--accent-rgb), 0.08);
+  border-radius: 6px;
+}
+
+/* --- Sealed finale clue ("The Last Word") -------------------------------- */
+.clue-item--sealed {
+  background: rgba(var(--tint-rgb), 0.05);
+  border: 1px dashed rgba(var(--tint-rgb), 0.28);
+  border-radius: 8px;
+}
+
+.clue-sealed__title {
+  margin: 0 0 0.2rem;
+  font-family: var(--reading-font);
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  color: var(--color-ink);
+}
+
+.clue-sealed__note {
+  margin: 0 0 0.55rem;
+  font-family: var(--ui-font);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--color-ink-dim);
+}
+
+.clue-sealed__reveal {
+  font-family: var(--ui-font);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border: 0;
+  border-radius: 999px;
+  padding: 0.45rem 1.15rem;
+  min-height: 40px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.clue-item__num {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  color: var(--color-accent);
+  border: 1px solid rgba(var(--accent-rgb), 0.4);
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+
+.clue-item__text {
+  flex: 1 1 auto;
+  margin: 0;
+  font-family: var(--reading-font);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--color-ink);
+}
+
+/* Inline identifying prop icon (candle/goblet/raven), when a clue carries one.
+   Mirrors the witness-detail icon so the drawer and the detail read the same. */
+.clue-item__icon {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  margin-top: 1px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+/* Text + its icon row stacked in a column, so multiple identifying icons sit UNDER the
+   clue paragraph rather than beside it. (The single per-prop `clue.icon` stays outside
+   this, beside the text.) */
+.clue-item__body,
+.pinned-clue__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+/* Multiple identifying icons (the finale's three named suspects), as a left-aligned row
+   beneath the text. Stays together and rides along when the clue is pinned. */
+.clue-item__icons,
+.pinned-clue__icons {
+  align-self: flex-start;
+  display: inline-flex;
+  gap: 0.3rem;
+}
+
+.clue-pin {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.15rem;
+  color: var(--color-ink-dim);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.clue-pin.is-pinned {
+  color: var(--color-accent);
+}
+
+/* --- Pinned clue card (persists across page turns) -----------------------
+   FLOATS above the footer, over the page, instead of docking and stealing reading
+   height. Translucent so the name grid stays visible through it — the point is to
+   consult a clue while looking at the words, not to cover them.
+
+   The slight backdrop blur keeps the clue text legible against a busy word grid
+   while still clearly showing it through. (-webkit-backdrop-filter: Safari 9+, so
+   fine on the iOS 16.6 target; it degrades to plain translucency if unsupported.) */
+.pinned-clues {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: calc(100% + 0.4rem);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  max-height: 28vh;
+  background: rgba(var(--surface-float-rgb), 0.72);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  border: 1px solid rgba(var(--accent-rgb), 0.32);
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(var(--shadow-rgb), 0.38);
+  overflow: hidden;
+}
+
+.pinned-clues.is-collapsed {
+  /* Collapsed = a slim pill, barely there. */
+  left: auto;
+  right: 0.5rem;
+  border-radius: 999px;
+}
+
+.pinned-clues__toggle {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 28px;
+  padding: 0.25rem 0.7rem;
+  font-family: var(--ui-font);
+  font-size: 0.64rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.pinned-clues__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  list-style: none;
+  margin: 0;
+  padding: 0 0.55rem 0.45rem;
+}
+
+.pinned-clue {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.22rem 0;
+}
+
+.pinned-clue + .pinned-clue {
+  border-top: 1px solid rgba(var(--tint-rgb), 0.07);
+  padding-top: 0.35rem;
+}
+
+.pinned-clue__num {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  font-family: var(--ui-font);
+  font-size: 0.65rem;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+
+.pinned-clue__text {
+  flex: 1 1 auto;
+  margin: 0;
+  font-family: var(--reading-font);
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--color-ink);
+}
+
+.pinned-clue__icon {
+  flex: 0 0 auto;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 1px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.pinned-clue__unpin {
+  flex: 0 0 auto;
+  min-width: 32px;
+  min-height: 32px;
+  font-size: 0.8rem;
+  color: var(--color-ink-dim);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}

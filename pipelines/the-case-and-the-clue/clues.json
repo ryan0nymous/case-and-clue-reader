@@ -1,0 +1,45 @@
+{
+  "_note": "7 clues for the free DEMO title, 'The Case and The Clue'. Terminology: 'the killer' throughout — the cast is people, so a plain whodunit is the natural frame and it matches the shop's branding. 'fam' and 'id' are pipeline-only; 'text' and 'note' are reader-facing. Verified unique against the generated ledger by 02_solve.py, whose kill log shows each of clues 5-7 eliminating its own decoy.",
+
+  "_design_rules": [
+    "NO attribute clues, because the cast is first names. data/names-corpus-common-10000.json deliberately carries no metadata — no gender, frequency or origin — so a first name has no checkable real-world property at all. Anything of the 'sounds old-fashioned' / 'usually a girl's name' kind fails the objectivity iron rule outright and must never be added here. Two families remain and they are enough: how the NAME is spelled (clues 1-4) and WHERE it sits in the list (clues 5-7).",
+    "Structural position clues ARE allowed here, unlike Book Three. Book Three banned page parity and chapter position because they let a reader skip whole regions of an 80-page book unread. Across 10 pages that does not matter, and clue 5 is the single easiest clue in the set to teach — which is exactly what a demo wants. It also shows off the exclusion-regions layer, since a reader can wash out all five odd pages in one action.",
+    "Small keep-sets are fine here. Book Three's 'no clue may narrow to a dozen candidates' rule existed to stop one clue short-circuiting seventeen others; with seven clues, sharp cuts are the point.",
+    "NO counting across pages and NO outside lookups. Every clue is answerable by looking at one name, or at the two names touching it.",
+    "Every definition a clue leans on is printed in front-matter/how-to-read.json. Without that page these clues are not objective and must not ship."
+  ],
+
+  "_robustness_note": "The cast is seeded so that a reader who wrongly treats Y as a vowel still reaches the same answer. Miscounting Y can only ever eliminate MORE names (a name with two vowels plus a Y would be read as three; a name ending in Y would be read as ending in a vowel), never keep an extra one — and the killer's name contains no Y at all, so it survives either reading. The four finalists are all Y-free for the same reason.",
+
+  "killer": "Tristan",
+
+  "clues": [
+    { "n": 1, "fam": "name", "id": "seven_letters",
+      "text": "The killer's name is exactly seven letters long.",
+      "note": "Count every letter, including repeated ones." },
+
+    { "n": 2, "fam": "name", "id": "begins_n_to_z",
+      "text": "The killer's name begins with a letter from N to Z.",
+      "note": "N, O, P, Q, R, S, T, U, V, W, X, Y or Z." },
+
+    { "n": 3, "fam": "name", "id": "ends_consonant",
+      "text": "The killer's name ends in a consonant.",
+      "note": "Vowels are A, E, I, O and U. Y is not a vowel, so a name ending in Y ends in a consonant." },
+
+    { "n": 4, "fam": "name", "id": "two_vowels",
+      "text": "The killer's name contains exactly two vowels.",
+      "note": "Count every vowel, including two of the same one. A, E, I, O and U only — Y never counts." },
+
+    { "n": 5, "fam": "list", "id": "even_page",
+      "text": "The killer's name is written on an even-numbered page.",
+      "note": "Pages 2, 4, 6, 8 and 10. The page number is printed at the foot of every page." },
+
+    { "n": 6, "fam": "list", "id": "pred_initial",
+      "text": "The name written directly before the killer's begins with the same letter as the killer's name.",
+      "note": "Directly before means the name immediately preceding it in reading order — left to right along the line, then on to the line below." },
+
+    { "n": 7, "fam": "list", "id": "succ_vowel",
+      "text": "The name written directly after the killer's begins with a vowel.",
+      "note": "Begins with A, E, I, O or U. Directly after means the name immediately following it in reading order." }
+  ]
+}

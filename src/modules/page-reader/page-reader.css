@@ -1,0 +1,1145 @@
+/* page-reader — flat CSS (no native nesting; iOS 16.7.16 safe).
+   Uses dvh (Safari 15.4+) with a vh fallback so the shell fills the visible
+   viewport regardless of the mobile-Safari address bar. */
+
+.reader {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  /* Page bed. Defaults to the plain page colour (unthemed titles look unchanged);
+     a title's theme can set --page-bed to a colour or gradient (e.g. a teal wash). */
+  background: var(--page-bed, var(--color-bg));
+}
+
+/* Header — running chapter title + book title. Respects the notch. */
+.reader__header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: calc(env(safe-area-inset-top) + 0.5rem) 0.5rem 0.5rem;
+  border-bottom: 1px solid rgba(var(--tint-rgb), 0.08);
+  background: var(--color-bg);
+}
+
+/* Chapter label is the only shrinkable header item — it ellipsis-truncates so the
+   right-side controls always keep their space instead of being overlapped. */
+.reader__header > .toc {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* Page-step + host chrome, kept together on the right. Tight gap so the chapter label
+   keeps as much room as possible on a narrow phone. */
+.reader__headerright {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.reader__chapter {
+  font-family: var(--ui-font);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+/* Phone width: a title with many header controls (e.g. Cinecide's Exclude/Clues/Lists/
+   Notes plus the music toggle) would otherwise overflow the row and clip the last button
+   or squeeze the chapter menu to nothing. Tighten the gaps, padding, and the music button
+   so the whole cluster fits and the chapter chevron keeps a sliver of space. */
+@media (max-width: 430px) {
+  .reader__header {
+    gap: 0.25rem;
+    padding-left: 0.3rem;
+    padding-right: 0.3rem;
+  }
+  .reader__headerright {
+    gap: 0.15rem;
+  }
+  .reader__headerright .music-button {
+    min-width: 28px;
+    padding-left: 0.2rem;
+    padding-right: 0.2rem;
+  }
+  /* Keep the chapter menu a tappable target (its chevron) even when the label fully
+     truncates, and buy that space back by tightening the text tool buttons' padding
+     (still text, not icons — per the header-truncation preference). */
+  .reader__header > .toc {
+    min-width: 1.9rem;
+  }
+  .reader__headerright .exclude-button,
+  .reader__headerright .clue-button,
+  .reader__headerright .lists-button,
+  .reader__headerright .notebook-button {
+    padding-left: 0.28rem;
+    padding-right: 0.28rem;
+  }
+}
+
+/* --- Table of contents --------------------------------------------------- */
+.toc {
+  display: flex;
+  min-width: 0;
+}
+
+.toc__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  max-width: 11rem;
+  min-width: 0; /* allow the button to shrink so the label can ellipsis-truncate */
+  min-height: 32px;
+  padding: 0.2rem 0.25rem 0.2rem 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.toc__label {
+  font-family: var(--ui-font);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  min-width: 0; /* flex child must be shrinkable for text-overflow to engage */
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.toc__chevron {
+  font-size: 0.6rem;
+  color: var(--color-ink-dim);
+  transition: transform 150ms ease;
+}
+
+.toc__button.is-open .toc__chevron {
+  transform: rotate(180deg);
+}
+
+.toc__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+/* Pinned to the viewport (not the button) so it can never clip off-screen. */
+.toc__panel {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 3.25rem);
+  left: 0.5rem;
+  z-index: 61;
+  width: min(17rem, 78vw);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - env(safe-area-inset-top) - 5rem);
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.14);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(var(--shadow-rgb), 0.45);
+  overflow: hidden;
+}
+
+.toc__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 0.35rem;
+}
+
+.toc__group {
+  display: flex;
+  flex-direction: column;
+}
+
+.toc__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 40px;
+  padding: 0.35rem 0.6rem;
+  font-family: var(--ui-font);
+  font-size: 0.86rem;
+  text-align: left;
+  color: var(--color-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.toc__item.is-current {
+  background: rgba(var(--accent-rgb), 0.14);
+  color: var(--color-accent);
+}
+
+.toc__item--home {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.toc__item-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.toc__item-page {
+  flex: 0 0 auto;
+  font-size: 0.74rem;
+  color: var(--color-ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.toc__item.is-current .toc__item-page {
+  color: var(--color-accent);
+}
+
+.toc__divider {
+  height: 1px;
+  background: rgba(var(--tint-rgb), 0.1);
+  margin: 0.35rem 0.3rem;
+}
+
+.toc__footer {
+  flex: 0 0 auto;
+  border-top: 1px solid rgba(var(--tint-rgb), 0.1);
+  padding: 0.4rem;
+  background: rgba(var(--shadow-rgb), 0.18);
+}
+
+/* Page number: puzzle-critical (clues compute target pages), so it stays prominent
+   even though the bottom nav bar is gone. Page turns are by swipe. */
+/* Page-step cluster: ‹ 88/200 ›. Compact so it coexists with the chapter label and
+   the exclude/clues controls on a narrow phone header. */
+.reader__pagenav {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.reader__pagestep {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 32px;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--color-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.reader__pagestep:disabled {
+  color: var(--color-ink-dim);
+  opacity: 0.4;
+  cursor: default;
+}
+
+.reader__pageno {
+  font-family: var(--ui-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.reader__pageno-cur {
+  font-size: 1rem;
+  color: var(--color-ink);
+}
+
+.reader__pageno-tot {
+  font-size: 0.78rem;
+  color: var(--color-ink-dim);
+}
+
+/* Scroll region — one page. min-height:0 lets it actually scroll inside flex.
+   overscroll-behavior:contain stops the whole app from rubber-banding on iOS. */
+.reader__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  /* pan-y: the browser keeps VERTICAL drags as native scroll and hands HORIZONTAL
+     drags to the pointer listeners (swipe-to-mark) instead of scrolling them. */
+  touch-action: pan-y;
+  /* The windowed reader keeps the reading position stable across page mount/unmount with a
+     TOP SPACER (see PageReader) — it never writes scrollTop. Chrome/Firefox/Android scroll
+     anchoring would try to "help" on top of that and could double-shift, so disable it here
+     for ALL titles. Safari ignores the property (it has no anchoring), so it's a no-op there. */
+  overflow-anchor: none;
+}
+
+/* Opt-in pinch-to-zoom (features.pinchZoom): allow the browser to recognise a pinch
+   over the scroll region as well as vertical pan. Icon titles already disable
+   swipe-to-mark, so there is no horizontal-drag handler to compete with. Paired with
+   the viewport-meta relax in BookReader. */
+:root.pinch-zoom .reader__scroll {
+  touch-action: pan-y pinch-zoom;
+  /* overflow-anchor:none now lives on the base .reader__scroll rule (all titles). */
+}
+
+/* Positioned container for footer chrome. A slot child (the pinned clue card) can
+   position itself absolutely against this to float ABOVE the footer, over the page,
+   rather than consuming reading height. */
+.reader__footer {
+  flex: 0 0 auto;
+  position: relative;
+}
+
+/* One page in the continuous scroll. */
+.reader-section {
+  position: relative;
+}
+
+/* Page boundary marker. The clues are arithmetic on page numbers, so boundaries must
+   stay legible while scrolling continuously — you always know which page you're on. */
+.reader-pagebreak {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 1.1rem 0;
+  color: var(--color-ink-dim);
+}
+
+.reader-pagebreak::before,
+.reader-pagebreak::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: rgba(var(--tint-rgb), 0.1);
+}
+
+.reader-pagebreak__num {
+  flex: 0 0 auto;
+  font-family: var(--ui-font);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: var(--color-ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* NOTE: do NOT hide this by :first-child. The "first" section changes as the window
+   slides, so a prepend would make the previously-first marker appear, growing content
+   above the viewport and shifting the view by exactly its height (measured: 18.6px).
+   Only the book's genuine first page omits it — see PageReader. */
+
+/* Positioned wrapper for a full-page overlay (exclusion wash). Sized to the page
+   content so an `inset: 0` overlay covers exactly the grid. */
+.reader-page-wrap {
+  position: relative;
+}
+
+.reader-page {
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  /* Generous bottom padding = scroll slack, so the floating pinned-clue card never
+     permanently hides the last lines of the grid. */
+  padding: 1rem 1.1rem 5rem;
+}
+
+.reader-heading {
+  /* Heading face/colour are themeable per title; default to the reading font + ink so
+     unthemed books are unchanged. */
+  font-family: var(--heading-font, var(--reading-font));
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  margin: 0.25rem 0 1rem;
+  color: var(--heading-color, var(--color-ink));
+}
+
+/* --- Front matter typography -------------------------------------------
+   Typeset live rather than shipped as images of the print pages: reflows to any
+   screen, themeable, selectable, accessible — and every future title inherits the
+   same look for free instead of being hand-laid per book. */
+
+/* 'centered' pages (title, colophon). In continuous scroll a section is only as tall
+   as its content, so height comes from a min-height in viewport units rather than
+   100% of an ancestor. 70dvh keeps them feeling like full pages without leaving a
+   dead gap you must scroll past. */
+.reader-page--centered {
+  min-height: 70vh;
+  min-height: 70dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-top: 2rem;
+}
+
+.reader-page--centered .reader-heading {
+  font-size: 2rem;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  margin: 0.15rem 0;
+}
+
+.reader-page--centered .reader-paragraph {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--color-ink-dim);
+  line-height: 1.6;
+}
+
+.reader-subtitle {
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin: 0.6rem 0;
+}
+
+.reader-author {
+  font-family: var(--reading-font);
+  font-size: 1rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  margin: 0.5rem 0;
+}
+
+/* --- name-list: printed reference tables (Register / Party / Ushers / Ticket) ------
+   Scannable newspaper columns. column-width makes it responsive (2 columns on a phone,
+   more on a wide screen); --nl-cols forces a fixed count when a block asks for one.
+   Plain text — reference matter, not tappable suspects. */
+.reader-name-list {
+  list-style: none;
+  margin: 0.5rem 0 1.25rem;
+  padding: 0.75rem 0.9rem;
+  columns: var(--nl-cols, 7.5rem);
+  column-gap: 1.25rem;
+  font-family: var(--ui-font);
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--color-ink);
+  border-top: 1px solid rgba(var(--tint-rgb), 0.14);
+  border-bottom: 1px solid rgba(var(--tint-rgb), 0.14);
+  /* Same long-press fix as .reader-suspect: these reference lists (Register/Party/Ushers) are
+     non-interactive, and readers HUNT through them by hand — a long-press must not start an iOS
+     selection/callout that auto-scrolls the page. Suppression is pure upside here. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+.reader-name-list__item {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid; /* Safari 16 needs the prefixed hint */
+  padding: 0.05rem 0;
+  /* Repeated on the leaf: -webkit-touch-callout does not reliably inherit from the list. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  color: var(--color-ink-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Epigraphs double as in-story DIALOGUE (a spoken line set apart from the narration),
+   so they must breathe like body copy, not sit tight like a caption:
+   - bottom margin (was 0) — without it a spoken line collided with the paragraph under it
+   - explicit line-height (was unset, so it inherited ~1.2) — multi-line dialogue was cramped
+     against the body's 1.7
+   - a size close to the body (was 0.95 vs body 1.08) so dialogue doesn't read as fine print */
+.reader-epigraph {
+  font-family: var(--reading-font);
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: var(--color-ink-dim);
+  margin: 1rem 0 1rem;
+}
+
+/* An epigraph is dimmed because it's usually an aside. A strong run inside one is the
+   opposite — a line the page is raising its voice for (a stated rule, a final beat) —
+   so bring it back to full ink and size rather than let the loudest line be the
+   faintest. Inherits the epigraph's italic, giving bold-italic. */
+.reader-epigraph .reader-strong {
+  color: var(--color-ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.reader-ornament {
+  display: flex;
+  justify-content: center;
+  color: var(--color-accent);
+  margin: 1.1rem 0;
+}
+
+/* Drop cap — the classic opener. float+line-height, no fancy APIs. */
+.reader-paragraph--dropcap::first-letter {
+  float: left;
+  font-family: var(--reading-font);
+  font-size: 3.1rem;
+  line-height: 0.82;
+  padding: 0.1rem 0.5rem 0 0;
+  color: var(--color-accent);
+}
+
+/* --- Delegate Registry --------------------------------------------------- */
+.registry {
+  margin-top: 0.5rem;
+}
+
+.registry-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.5rem 0.15rem;
+  border-bottom: 1px solid rgba(var(--tint-rgb), 0.07);
+}
+
+.registry-row__name {
+  flex: 0 0 6.5rem;
+  font-family: var(--reading-font);
+  font-size: 1.05rem;
+  color: var(--color-ink);
+}
+
+.registry-row__origins {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.registry-origin {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.registry-origin__lang {
+  font-family: var(--ui-font);
+  font-size: 0.78rem;
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.registry-origin__country {
+  font-family: var(--ui-font);
+  font-size: 0.7rem;
+  color: var(--color-ink-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The name grid: one justified word-flow that reads like the paperback grid.
+   line-height 2.6 (~45px pitch) is deliberate: mark-system expands each name's
+   tap target to ~44px, and this pitch lets it reach the Apple HIG minimum
+   WITHOUT overlapping the line above/below and stealing its taps. */
+.reader-grid {
+  font-family: var(--reading-font);
+  font-size: 1.08rem;
+  line-height: 2.6;
+  text-align: justify;
+  text-align-last: justify;
+  word-spacing: 0.15em;
+  color: var(--color-ink);
+  /* Marking is tap-based (next module) — keep the OS text-selection UI out of the way. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.reader-suspect {
+  /* Neutral in the reader; mark-system will add state classes later. */
+  white-space: nowrap;
+  /* Long-press fix: the grid-level suppression on .reader-grid is NOT enough — iOS Safari does
+     not reliably INHERIT -webkit-touch-callout/user-select to child spans (the exact lesson from
+     the icon .icon-cell fix, see reader-scroll-momentum-fix memory). Without these ON THE WORD
+     ITSELF, a long-press on a name starts an OS text selection / callout, and iOS then auto-scrolls
+     to keep it in view → the page jumps. Marking is tap-based; a name has nothing worth selecting. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+/* features.flowText: read the name field like paperback prose rather than a rigid
+   justified block. The last line of each page is left-aligned instead of stretched, so a
+   short final line no longer fans out into huge word gaps to reach the right margin.
+   Scoped to opt-in titles so the dense grid titles (pilot, koala, icon…) are untouched. */
+.reader--flow .reader-grid {
+  text-align-last: left;
+}
+
+/* features.chipGrid: each suspect is a discrete "chip" with a fixed gap between
+   chips, rather than one justified text block. Titles that are phrases (movie
+   titles: "One Hour Photo", "Black Swan") then read as their own naturally
+   spaced unit with clear separation from their neighbours — the justified
+   model's between/within gaps could look alike on tight lines. Scoped to
+   opt-in titles so the dense justified grids (pilot, koala, icon…) are
+   untouched. Floor-safe: inline-block + margin, nothing past Safari 16.6. */
+.reader--chips .reader-grid {
+  text-align: left;
+  text-align-last: left;
+  word-spacing: normal;
+}
+.reader--chips .reader-suspect {
+  display: inline-block;
+  /* the between-chip gap; always clearly wider than a title's own spaces */
+  margin: 0 0.85em 0.12em 0;
+}
+
+.reader-paragraph {
+  font-family: var(--reading-font);
+  font-size: 1.08rem;
+  line-height: 1.7;
+  margin: 0 0 1rem;
+}
+
+.reader-suspect-row {
+  font-family: var(--reading-font);
+  font-size: 1.05rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid rgba(var(--tint-rgb), 0.06);
+}
+
+.reader-clue {
+  font-family: var(--ui-font);
+  font-size: 0.95rem;
+  background: var(--color-surface);
+  border-left: 3px solid var(--color-accent);
+  padding: 0.6rem 0.8rem;
+  margin: 0 0 1rem;
+  border-radius: 4px;
+}
+
+.reader-divider {
+  border: 0;
+  border-top: 1px solid rgba(var(--tint-rgb), 0.12);
+  margin: 1.25rem auto;
+  width: 40%;
+}
+
+/* Inline baked-in markup (e.g. a QR code). Always rendered black-on-white in the
+   markup itself (not theme-tinted) so it stays reliably scannable in either theme. */
+.reader-svg {
+  display: flex;
+  justify-content: center;
+  margin: 1rem 0;
+}
+
+.reader-svg svg {
+  width: 9rem;
+  height: 9rem;
+  border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(var(--shadow-rgb), 0.25);
+}
+
+.reader-link {
+  display: block;
+  text-align: center;
+  font-family: var(--ui-font);
+  font-size: 0.85rem;
+  color: var(--color-accent);
+  word-break: break-all;
+  margin: 0 0 1rem;
+}
+
+.reader-image-fallback {
+  font-family: var(--ui-font);
+  font-size: 0.85rem;
+  color: var(--color-ink-dim);
+  font-style: italic;
+  text-align: center;
+  padding: 1rem;
+}
+
+/* Rendered image (e.g. a cover). Scales to the page width, never overflows, keeps
+   aspect ratio. Block-level + centered for a standalone cover/plate. */
+.reader-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.2rem auto;
+  border-radius: 4px;
+}
+
+/* A page that is just a cover plate: let the image fill the reading column. */
+.reader-page--cover .reader-image {
+  max-width: min(100%, 30rem);
+  width: 100%;
+  border-radius: 6px;
+  box-shadow: 0 6px 24px rgba(var(--shadow-rgb), 0.35);
+}
+
+/* Title page: the cover should be seen whole, at a glance, without scrolling — a
+   paperback shows you its front cover, it doesn't make you scroll one.
+   `.reader-image` already caps WIDTH at the reading column; this adds a HEIGHT cap so
+   the taller-than-wide cover art (2:3) can't outgrow the viewport on a wide screen,
+   where the column reaches its 40rem max and the art would otherwise render ~900px
+   tall. With both width and height capped and `height: auto`, the browser scales the
+   image down to satisfy whichever binds first and keeps the aspect ratio — so it FITS
+   (whole image, letterboxed) rather than FILLS (edge-to-edge, cropped). Cropping is
+   wrong here: the title and author are part of the artwork.
+   The 13rem subtrahend is the surrounding chrome this page can't use — header (~3.5rem)
+   + footer toolbar (~5rem) + this page's 2rem/2rem padding + a little slack — with the
+   notch insets removed on top of that. dvh (Safari 15.4) keeps it honest while the
+   mobile address bar shows and hides; the vh line above it is the fallback. */
+.reader-page--centered .reader-image {
+  max-height: calc(100vh - 13rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height: calc(100dvh - 13rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  width: auto;
+  border-radius: 6px;
+  box-shadow: 0 6px 24px rgba(var(--shadow-rgb), 0.35);
+}
+
+/* The 5rem inherited from .reader-page is scroll slack so a pinned clue card can't sit
+   over the last lines of a grid. The title page has no grid and is the one page that
+   must fit exactly, so it doesn't pay that cost. */
+.reader-page--centered {
+  padding-bottom: 2rem;
+}
+
+/* A cover that FILLS the reading viewport and CROPS (object-fit: cover), instead of
+   fitting the whole plate letterboxed like `centered`. Opt-in per title via
+   layout:"cover-fill" — the plain `cover`/`centered` plates (ACOC etc.) are untouched.
+   Edge-to-edge: cancel the reading-column cap and the page padding, then size the image
+   to the reading viewport (100dvh minus header ~3.1rem + footer ~3.3rem, plus the notch
+   insets those bars carry on iOS). Undershoots by a hair so it can never force a scroll —
+   the cover must load already filled, never scrollable. */
+.reader-page--cover-fill {
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+  /* the letterbox blends into the page (the cover art's own ground is near-black) */
+  background: #000;
+}
+.reader-page--cover-fill .reader-image {
+  width: 100%;
+  /* Fit the WHOLE cover inside the reading viewport (never cropped by the header or the
+     edges). Portrait art fills the width and gets a thin top/bottom letterbox that reads as
+     part of the dark page. Sized a hair short of header+footer so it can never force a
+     scroll. */
+  height: calc(100vh - 7rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  height: calc(100dvh - 7rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: 0;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Page-turn animation — CSS only (no View Transitions API). */
+@keyframes reader-in-fwd {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes reader-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.reader-page--fwd {
+  animation: reader-in-fwd 180ms ease-out;
+}
+
+.reader-page--back {
+  animation: reader-in-back 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-page--fwd,
+  .reader-page--back {
+    animation: none;
+  }
+}
+
+/* --- Halves divider (icon grids) -----------------------------------------
+   An opt-in guide overlaid on an icon grid showing where the page halves fall,
+   so clues 12/13 can be read instead of counted. Positioned inside the grid
+   (which is `position: relative`); percentages map to cell boundaries because
+   every cell is the same square size with gap:0. NEVER interactive — the grid
+   cells below it must still receive every tap. */
+.halves-guide {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  /* A soft halo so the gold line stays legible over busy colour art. Themed:
+     dark halo on night, light halo on paper. */
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.6));
+}
+
+:root[data-theme='paper'] .halves-guide {
+  filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.85));
+}
+
+.halves-guide__v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 2px dashed var(--color-accent);
+  transform: translateX(-1px); /* centre the 2px rule on the boundary */
+}
+
+.halves-guide__h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 2px dashed var(--color-accent);
+  transform: translateY(-1px);
+}
+
+/* Odd-row pages (chapter openers): the middle row is in NEITHER half. Shown as a
+   banded gutter — a line above and below it — rather than a single divider. */
+.halves-guide__band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 2px dashed var(--color-accent);
+  border-bottom: 2px dashed var(--color-accent);
+  background: rgba(var(--accent-rgb), 0.1);
+}
+
+/* Settings toggle — mirrors .theme-toggle so the two settings read as one list. */
+.halves-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.6rem;
+}
+
+.halves-toggle__label {
+  font-family: var(--ui-font);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-dim);
+}
+
+.halves-toggle__opts {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.halves-toggle__btn {
+  min-height: 32px;
+  padding: 0.2rem 0.7rem;
+  font-family: var(--ui-font);
+  font-size: 0.75rem;
+  color: var(--color-ink-dim);
+  background: transparent;
+  border: 1px solid rgba(var(--tint-rgb), 0.14);
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.halves-toggle__btn.is-active {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: var(--color-surface-active);
+}
+
+/* --- Investigation Page worksheet (The Killer Is An Icon) -----------------
+   A fillable page in the reading sequence. Inputs inherit the reader's theme
+   tokens so it reads on both night and paper. Flat CSS, no nesting (16.6 floor). */
+.worksheet {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0.5rem 0 2rem;
+}
+.worksheet__caption {
+  font-weight: 600;
+  margin: 0.75rem 0 0.4rem;
+  color: var(--color-ink);
+}
+.worksheet__tablewrap {
+  overflow-x: auto;               /* never let the table push the page sideways */
+  -webkit-overflow-scrolling: touch;
+}
+.worksheet__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.worksheet__table th,
+.worksheet__table td {
+  border: 1px solid var(--color-ink-dim);
+  padding: 0.25rem 0.4rem;
+  text-align: center;
+}
+.worksheet__table th {
+  font-weight: 600;
+  color: var(--color-ink);
+  background: rgba(128, 128, 128, 0.15);
+}
+.worksheet__rownum {
+  width: 2rem;
+  color: var(--color-ink-dim);
+}
+.worksheet__input {
+  width: 100%;
+  min-width: 3rem;
+  box-sizing: border-box;
+  background: transparent;
+  border: none;
+  color: var(--color-ink);
+  font: inherit;
+  /* >=16px so iOS doesn't auto-zoom the page when a field is focused (only relevant
+     once features.pinchZoom relaxes user-scalable, but harmless otherwise). */
+  font-size: max(16px, 1rem);
+  text-align: center;
+  padding: 0.15rem 0.2rem;
+}
+.worksheet__input:focus,
+.worksheet__textarea:focus {
+  outline: 2px solid var(--color-accent, var(--color-ink-dim));
+  outline-offset: -2px;
+}
+.worksheet__check {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--color-accent, var(--color-ink));
+}
+.worksheet__boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  margin: 1rem 0;
+}
+.worksheet__box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  flex: 1 1 8rem;
+}
+.worksheet__box--answer .worksheet__box-label {
+  font-weight: 600;
+}
+.worksheet__box-label {
+  font-size: 0.85rem;
+  color: var(--color-ink-dim);
+}
+.worksheet__box .worksheet__input {
+  text-align: left;
+  border-bottom: 1px solid var(--color-ink-dim);
+}
+.worksheet__notes {
+  display: block;
+  margin-top: 0.5rem;
+}
+.worksheet__textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  border: 1px solid var(--color-ink-dim);
+  border-radius: 4px;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: max(16px, 1rem); /* avoid iOS focus-zoom under features.pinchZoom */
+  padding: 0.4rem 0.5rem;
+  resize: vertical;
+}
+
+/* --- Clue-example icon rows (icon titles) --------------------------------
+   The little printed icons a task points at, given room to breathe from the
+   prose: a centred, wrapping row of labelled tiles with comfortable margins
+   above and below so they read as examples, not as images crammed into the text. */
+.reader-icon-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.6rem 1.1rem;
+  margin: 1.1rem auto;
+  max-width: 100%;
+}
+.reader-icon-row__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  max-width: 5.5rem;
+}
+.reader-icon-row__img {
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+}
+.reader-icon-row__cap {
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--color-ink-dim);
+}
+
+/* Tap-to-reveal cover for a "reveal" page (see SpoilerCover.jsx). Fills a
+   comfortable slab of the page so the withheld content sits well out of view, and
+   centres a small card the reader taps to read on. */
+.reader-spoiler {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: min(60vh, 26rem);
+  padding: 2rem 0.5rem;
+}
+.reader-spoiler__card {
+  max-width: 22rem;
+  text-align: center;
+  padding: 1.75rem 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.18);
+  border-radius: 12px;
+  box-shadow: 0 3px 16px rgba(var(--shadow-rgb), 0.18);
+}
+.reader-spoiler__icon {
+  color: var(--color-accent);
+  margin-bottom: 0.6rem;
+}
+.reader-spoiler__title {
+  font-family: var(--ui-font);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin: 0 0 0.5rem;
+}
+.reader-spoiler__body {
+  font-family: var(--ui-font);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--color-ink-dim);
+  margin: 0 0 1.25rem;
+}
+.reader-spoiler__body strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.reader-spoiler__btn {
+  font-family: var(--ui-font);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border: 0;
+  border-radius: 8px;
+  padding: 0.7rem 1.4rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.12s ease;
+}
+.reader-spoiler__btn:active {
+  opacity: 0.8;
+}
+
+/* The concealed finale's SURPRISE (branching sampler). A full-screen scrim over a small
+   card — the reader has just solved the third account and the hidden fourth appears. */
+.reader-surprise {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(var(--shadow-rgb), 0.55);
+  backdrop-filter: blur(2px);
+}
+.reader-surprise__card {
+  max-width: 22rem;
+  text-align: center;
+  padding: 2rem 1.6rem;
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.2);
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(var(--shadow-rgb), 0.4);
+}
+.reader-surprise__eyebrow {
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin: 0 0 0.7rem;
+}
+.reader-surprise__title {
+  font-family: var(--display-font, var(--ui-font));
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-ink);
+  margin: 0 0 0.6rem;
+}
+.reader-surprise__body {
+  font-family: var(--ui-font);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--color-ink-dim);
+  margin: 0 0 1.4rem;
+}
+.reader-surprise__btn {
+  font-family: var(--ui-font);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border: 0;
+  border-radius: 8px;
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.12s ease;
+}
+.reader-surprise__btn:active {
+  opacity: 0.82;
+}
+
+/* A `smallcaps` run: a word set in small capitals, as a dictionary prints a cross-reference
+   (Lost for Words' How to Play shows readers what to look for). */
+.reader-smallcaps {
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}

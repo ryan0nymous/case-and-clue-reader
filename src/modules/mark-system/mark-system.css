@@ -1,0 +1,219 @@
+/* mark-system — flat CSS (no native nesting; iOS 16.7.16 safe). */
+
+/* --- Tap targets ---------------------------------------------------------
+   An inline element's clickable box is only its glyph height (~20px), not the
+   line-height. So we expand the hit area with an absolutely-positioned ::after.
+   page-reader's grid uses line-height 2.6 (~45px pitch) precisely so a 44px
+   target fits WITHOUT overlapping the line above/below and stealing its taps. */
+.mark-target {
+  position: relative;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; /* kills the 300ms double-tap-zoom delay */
+}
+
+.mark-target::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -0.72em;
+  bottom: -0.72em;
+}
+
+/* --- Mark treatments ----------------------------------------------------- */
+
+/* Colour is carried as a CSS variable so each mark type consumes it in the RIGHT
+   place: highlight = fill, cross-out/underline = the line, box/circle = the ring.
+   The colour classes only set the var; the mark classes decide how to use it. Two
+   palettes, disjoint ids: pastel for Highlight, saturated for the line/ring tools
+   (shared with bookmark tabs). */
+.mark-color--yellow { --mark-color: var(--hl-yellow); }
+.mark-color--green { --mark-color: var(--hl-green); }
+.mark-color--blue { --mark-color: var(--hl-blue); }
+.mark-color--pink { --mark-color: var(--hl-pink); }
+/* Saturated palette. Themeable per title via --mc-* (default = the standard hex), the
+   same way Highlight reads --hl-*, so a title can retint the whole palette to its look. */
+.mark-color--red { --mark-color: var(--mc-red, #e5484d); }
+.mark-color--orange { --mark-color: var(--mc-orange, #e8833a); }
+.mark-color--teal { --mark-color: var(--mc-teal, #17b0a6); }
+.mark-color--indigo { --mark-color: var(--mc-indigo, #4c6ef5); }
+.mark-color--violet { --mark-color: var(--mc-violet, #9256e8); }
+.mark-color--magenta { --mark-color: var(--mc-magenta, #d6409f); }
+
+/* Cross-out: strikethrough, word stays legible (paperback pen stroke). Defaults to
+   red when no colour was chosen; the colour row can tint it. */
+.mark--crossout {
+  text-decoration: line-through;
+  text-decoration-color: var(--mark-color, var(--color-strike-default));
+  text-decoration-thickness: 2px;
+}
+
+/* Delete: word recedes out of view — de-clutters a dense grid. */
+.mark--delete {
+  opacity: 0.16;
+}
+
+.mark--underline {
+  text-decoration: underline;
+  text-decoration-color: var(--mark-color, var(--color-accent));
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* Highlight: box-shadow instead of padding so marking never reflows the grid. */
+.mark--highlight {
+  color: var(--color-on-highlight);
+  border-radius: 2px;
+  background-color: var(--mark-color, var(--hl-yellow));
+  box-shadow: 0 0 0 2px var(--mark-color, var(--hl-yellow));
+}
+
+/* Box / circle: a THIN coloured ring drawn AROUND the word — visible/identifiable by
+   colour but not so heavy it obscures the word. Two box-shadow layers: an opaque
+   page-background layer paints a real gap next to the glyphs (a `transparent` layer
+   would composite to nothing and leave no gap), then a thin colour ring just outside
+   it. box-shadow (not border/outline) so it never reflows the grid and its rounded
+   corners work on the iOS 16.6 floor. */
+.mark--box {
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 3.5px var(--mark-color, var(--color-accent));
+}
+
+.mark--circle {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 3.5px var(--mark-color, var(--color-accent));
+}
+
+/* --- Toolbar (tool grid + colour row) -----------------------------------
+   Now rendered INSIDE the Tools bottom-sheet, so no dock chrome of its own — the
+   sheet supplies the background, border, and safe-area inset. */
+.mark-toolbar {
+  padding: 0.25rem 0 0.5rem;
+}
+
+.mark-toolbar__tools {
+  display: flex;
+  align-items: stretch;
+  gap: 0.2rem;
+}
+
+.mark-tool {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 38px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 0.15rem 0.05rem;
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.1);
+  border-radius: 7px;
+  color: var(--color-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.mark-tool.is-active {
+  border-color: var(--color-accent);
+  background: var(--color-surface-active);
+}
+
+.mark-tool__glyph {
+  font-family: var(--reading-font);
+  font-size: 0.82rem;
+  line-height: 1.15;
+}
+
+.mark-tool__label {
+  font-family: var(--ui-font);
+  font-size: 0.48rem;
+  letter-spacing: 0.01em;
+  color: var(--color-ink-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.mark-tool.is-active .mark-tool__label {
+  color: var(--color-accent);
+}
+
+/* Colour row — only rendered while Highlight is active, so it costs nothing the rest
+   of the time. */
+.mark-toolbar__colors {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.15rem 0.05rem;
+}
+
+/* Box/circle toggle, shown in the colour row while Shape is active. */
+.mark-shape {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 30px;
+  padding: 0 0.4rem;
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.12);
+  border-radius: 7px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.mark-shape.is-active {
+  border-color: var(--color-accent);
+  background: var(--color-surface-active);
+}
+
+.mark-shape__glyph {
+  font-family: var(--reading-font);
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+/* The swatch paints itself from --mark-color (set by its own mark-color--* class)
+   rather than an inline colour, so swatches track the active theme's palette. */
+.mark-swatch {
+  width: 28px;
+  height: 28px;
+  background-color: var(--mark-color);
+  border-radius: 50%;
+  border: 2px solid rgba(var(--tint-rgb), 0.18);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.mark-swatch.is-active {
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-accent);
+}
+
+.mark-toolbar__count {
+  margin-left: auto;
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  color: var(--color-ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Discoverability hint under the toolbar — teaches the drag-to-mark gesture. */
+.mark-toolbar__hint {
+  margin: 0.5rem 0 0;
+  text-align: center;
+  font-size: 0.7rem;
+  line-height: 1.35;
+  color: var(--color-ink-dim);
+}
+.mark-toolbar__hint strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}

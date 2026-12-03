@@ -1,0 +1,300 @@
+/* case-board: flat CSS (no native nesting; iOS 16.7.16 safe). The drawer shell is the
+   notebook's (notes.css); these rules style only what sits inside it. */
+
+.cb-slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0 0 0.7rem;
+}
+
+.cb-slot {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0.35rem 0.6rem;
+  font-family: var(--reading-font);
+  font-size: 1rem;
+  text-align: left;
+  color: var(--color-ink);
+  background: transparent;
+  border: 1px dashed rgba(var(--tint-rgb), 0.35);
+  border-radius: 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.cb-slot.is-filled {
+  border-style: solid;
+  font-weight: 600;
+}
+
+.cb-slot.is-selected {
+  border-color: var(--color-accent);
+  background: rgba(var(--accent-rgb), 0.12);
+}
+
+.cb-slot__num {
+  flex: 0 0 auto;
+  font-family: var(--ui-font);
+  font-size: 0.65rem;
+  font-weight: 400;
+  color: var(--color-ink-dim);
+}
+
+.cb-slot__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The note, once revealed: the slots sit inline in the sentence. */
+.cb-note {
+  margin: 0 0 0.8rem;
+  font-family: var(--reading-font);
+  font-size: 1.05rem;
+  line-height: 2.5;
+  color: var(--color-ink);
+}
+
+.cb-note__gap {
+  white-space: nowrap;
+}
+
+.cb-note .cb-slot {
+  display: inline-flex;
+  min-width: 5.5em;
+  min-height: 0;
+  padding: 0.05rem 0.45rem;
+  vertical-align: baseline;
+  line-height: 1.6;
+}
+
+.cb-reveal {
+  margin: 0 0 0.8rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid rgba(var(--tint-rgb), 0.18);
+  border-radius: 10px;
+  background: rgba(var(--tint-rgb), 0.04);
+}
+
+.cb-reveal__text {
+  margin: 0 0 0.5rem;
+  font-family: var(--ui-font);
+  font-size: 0.78rem;
+  color: var(--color-ink-dim);
+}
+
+.cb-button {
+  min-height: 36px;
+  padding: 0.3rem 0.8rem;
+  font-family: var(--ui-font);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.25);
+  border-radius: 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.cb-button--primary {
+  width: 100%;
+  margin: 0.2rem 0 0.3rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.cb-error {
+  margin: 0.2rem 0 0.4rem;
+  font-family: var(--ui-font);
+  font-size: 0.75rem;
+  color: var(--color-accent);
+}
+
+.cb-add {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0 0 0.3rem;
+}
+
+.cb-add__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0.3rem 0.6rem;
+  /* 16px stops iOS zooming the page on focus */
+  font-size: 16px;
+  font-family: var(--reading-font);
+  color: var(--color-ink);
+  background: transparent;
+  border: 1px solid rgba(var(--tint-rgb), 0.25);
+  border-radius: 8px;
+}
+
+.cb-words {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+}
+
+.cb-word {
+  padding: 0.55rem 0;
+  border-top: 1px solid rgba(var(--tint-rgb), 0.12);
+}
+
+.cb-word__top {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.6rem;
+}
+
+.cb-word__name {
+  padding: 0;
+  font-family: var(--reading-font);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cb-word__meta {
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  color: var(--color-ink-dim);
+}
+
+.cb-link {
+  padding: 0;
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  color: var(--color-accent);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.cb-word__top .cb-link:first-of-type {
+  margin-left: auto;
+}
+
+.cb-word.is-out .cb-word__name {
+  color: var(--color-ink-dim);
+  text-decoration: line-through;
+}
+
+.cb-word.is-out .cb-traces {
+  opacity: 0.55;
+}
+
+.cb-traces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.35rem;
+}
+
+.cb-chip {
+  min-height: 28px;
+  padding: 0.1rem 0.55rem;
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  color: var(--color-ink);
+  background: rgba(var(--accent-rgb), 0.14);
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.cb-chip--add {
+  color: var(--color-ink-dim);
+  background: transparent;
+  border-style: dashed;
+  border-color: rgba(var(--tint-rgb), 0.35);
+}
+
+.cb-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+  padding: 0.5rem;
+  border-radius: 8px;
+  background: rgba(var(--tint-rgb), 0.05);
+}
+
+.cb-picker__kinds {
+  display: flex;
+  gap: 0.3rem;
+  flex-basis: 100%;
+}
+
+.cb-kind {
+  flex: 1 1 0;
+  min-height: 32px;
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  color: var(--color-ink);
+  background: transparent;
+  border: 1px solid rgba(var(--tint-rgb), 0.25);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.cb-kind.is-active {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.cb-picker__region {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--ui-font);
+  font-size: 0.75rem;
+  color: var(--color-ink-dim);
+}
+
+.cb-picker__region select {
+  /* 16px stops iOS zooming the page on focus */
+  font-size: 16px;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.25);
+  border-radius: 6px;
+}
+
+/* The rules-page picture of the board (CaseBoardSample): same pieces, not tappable. */
+.cb-sample .cb-slot,
+.cb-sample .cb-chip,
+.cb-sample .cb-link {
+  cursor: default;
+}
+
+.cb-sample .cb-slot {
+  min-height: 34px;
+  font-size: 0.9rem;
+}
+
+.cb-sample .cb-words {
+  margin-top: 0;
+}
+
+.cb-sample .cb-word:first-child {
+  border-top: 0;
+}

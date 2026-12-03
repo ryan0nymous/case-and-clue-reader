@@ -1,0 +1,35 @@
+{
+  "_note": "PER-TITLE, and LOAD-BEARING. Without this page the seven clues are not objective and must not ship.\n\nWhich rule holds up which clue:\n  fm-rule-5  (vowels are AEIOU, Y is not) ....... clues 3 and 4\n  fm-rule-6  (count every letter) ............... clues 1 and 4\n  fm-rule-2  (reading order) .................... clues 6 and 7\n  fm-rule-2b (start and end of the book) ........ clues 6 and 7\n  fm-rule-3  (a page is one numbered page) ...... clue 5\n  fm-rule-3b (scrolling is not turning a page) .. clue 5\n  fm-rule-4  (only names in the chapters count) . all of them\n  fm-rule-9  (crossed out still counts) ......... clues 6 and 7\n\nShorter than Book Three's equivalent because this cast is single-word plain-ASCII first names — no spaces, hyphens or apostrophes to rule on, and no doubled entry.",
+  "tocTitle": "How to Read the Clues",
+  "blocks": [
+    {"id": "fm-rule-h", "type": "heading", "text": "HOW TO READ THE CLUES"},
+
+    {"id": "fm-rule-0", "type": "paragraph", "text": "The named chapters that follow are the guestbook itself. Every person who was there is written in it."},
+
+    {"id": "fm-rule-1", "type": "paragraph", "text": "Every name is written once, and only once. There are no repeats and there is nothing hidden."},
+
+    {"id": "fm-rule-2", "type": "paragraph", "text": "Reading order runs the way you would read anything else. Left to right, line by line, down the page. At the foot of a page it carries on at the top of the next one. So the name written directly before the first name on a page is the last name on the page before it."},
+
+    {"id": "fm-rule-2b", "type": "paragraph", "text": "The very first name in the guestbook has nothing written before it, and the very last name has nothing written after it."},
+
+    {"id": "fm-rule-3", "type": "paragraph", "text": "A page is one numbered page. That is the whole of it, from its page number to the next page number. There are ten of them, numbered 1 to 10."},
+
+    {"id": "fm-rule-3b", "type": "paragraph", "text": "This matters more than it sounds. On a phone a single numbered page may take several screens of scrolling to read through. All of that is still one page. Scrolling is not turning a page. You have only moved to a new page when the page number changes."},
+
+    {"id": "fm-rule-4", "type": "paragraph", "text": "Only names printed inside the chapters count. A word in a chapter title, in these opening pages, or on the cover of this book is not a name in the guestbook."},
+
+    {"id": "fm-rule-5", "type": "paragraph", "text": "Vowels are A, E, I, O and U. Y is not a vowel. So a name ending in Y ends in a consonant, and a Y in the middle of a name is never counted as a vowel."},
+
+    {"id": "fm-rule-6", "type": "paragraph", "text": "When a clue counts letters, count every letter in the name, including any that is repeated. Every name in this guestbook is a single word of plain letters, so there is nothing else to count around."},
+
+    {"id": "fm-rule-7", "type": "paragraph", "text": "Spelling is exact. “Aaron” and “Arron” are two different people, and only the spelling printed in the guestbook counts. Read carefully."},
+
+    {"id": "fm-rule-8", "type": "paragraph", "text": "A clue about the name before or after the killer's means the one immediately beside it, with nothing in between."},
+
+    {"id": "fm-rule-9", "type": "paragraph", "text": "Crossing a name out is only for your own bookkeeping. Somebody you have already ruled out is still written in the book — if a clue asks about the name directly before or after, a crossed-out one still answers."},
+
+    {"id": "fm-rule-10", "type": "paragraph", "text": "You will not need to look anything up. Every clue can be answered from the guestbook in front of you and the rules on this page. Nothing depends on knowing anything about any of these people."},
+
+    {"id": "fm-rule-orn", "type": "ornament"}
+  ]
+}

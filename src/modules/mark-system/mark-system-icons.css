@@ -1,0 +1,243 @@
+/* mark-system — ICON-GRID variants. Flat CSS (no native nesting; iOS 16.7.16 safe).
+ *
+ * A tile is a background-image, not text. Three of the five tools in
+ * mark-system.css are built on `text-decoration`, which has nothing to act on
+ * here, so cross-out, underline, and highlight's ink colour are re-expressed as
+ * paint. Delete carries over untouched; box/circle carry over but have to stop
+ * drawing OUTSIDE the element.
+ *
+ * Everything is scoped under `.icon-cell`, so the word titles keep the originals
+ * byte-for-byte and nothing here can regress them.
+ */
+
+/* --- The tile ------------------------------------------------------------
+   Art comes from the page's sprite atlas. `--tx`/`--ty` are the tile's column
+   and row WITHIN the atlas; --tile-art is the drawn size, --tile-pad the channel
+   the ring marks live in (without it an inset ring sits on top of the artwork).
+   background-origin: content-box makes the padding a real channel rather than
+   just scaling the sprite. */
+/* The page: a fixed grid, one cell per column, square cells. The whole page is
+   sized to fit the viewport rather than scrolling, because six of this book's
+   sixteen clues ask what else is ON the page — you have to be able to see it
+   all at once. aspect-ratio is Safari 15+, inside the 16.6 floor. */
+.reader-icon-grid {
+  position: relative; /* anchors the optional halves-divider overlay */
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols, 10), 1fr);
+  gap: 0;
+  width: 100%;
+  max-width: 100%;
+  /* Parity with the word grid (.reader-grid): marking is tap-based, so keep the OS
+     text-selection UI out of the way. Without this, a LONG PRESS / HOLD on a cell lets
+     iOS Safari start a selection or an image callout, which then auto-scrolls to keep the
+     selection in view — the "long-press jumps the page / erratic scroll" bug. Icon cells
+     have nothing worth selecting, so suppressing it is pure upside. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* backgroundImage / backgroundSize / backgroundPosition are set INLINE per cell
+   by SuspectRun: the sprite offset is a percentage of a cell size that is only
+   known at layout time, and computing it in JS avoids a calc() chain dividing by
+   a custom property, which is exactly the sort of thing to be wary of at the
+   Safari 16.6 floor. */
+.icon-cell {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: var(--tile-pad, 2px);
+  /* No border-radius on the cell itself. The grid has gap:0, so rounded plate
+     corners on four adjacent cells leave a concave hole at every intersection
+     where the dark ground shows through — a grid of dark diamond "pips" in the
+     dark theme (the only theme with a visible plate). Square corners let the
+     translucent plate tile seamlessly into one continuous lift. Marks that need
+     a rounded shape (box/circle) draw their own rounded ::after ring below. */
+  background-color: var(--tile-plate, transparent);
+  background-repeat: no-repeat;
+  background-origin: content-box;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; /* kills the 300ms double-tap-zoom delay */
+  /* Also on the cell itself (not just the grid) — -webkit-touch-callout doesn't reliably
+     inherit, and a long-press on a cell must not start an iOS selection / callout / drag-lift,
+     which auto-scrolls the page and flings the view. Marking is tap-based; nothing to select. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+/* The plate. On cream the art sits straight on the page and needs nothing. On the
+   dark ground ~19% of this cast's ink (measured, not guessed) is dark enough to
+   sink into #1a1a1a, and an invisible icon in a find-the-icon book is an
+   unsolvable cell. 12% lifts them without turning the page into a grid of chips.
+   Held in a custom property rather than a rule so `highlight` can simply
+   override it — a plain `background-color` rule here would out-specify
+   `.icon-cell.mark--highlight` and win. */
+:root:not([data-theme='paper']) {
+  --tile-plate: rgba(255, 255, 255, 0.12);
+}
+
+/* --- Tap targets ---------------------------------------------------------
+   NOTE: unlike the word grid, there is no room to expand into. A 10-column grid
+   lands at ~32-36px per cell on a phone and every neighbour is 2px away, so the
+   ::after hit-expansion used by .mark-target would steal adjacent taps. The tile
+   IS the target; accuracy comes from pinch-zoom plus the undo bar. Do not add a
+   negative-inset ::after here. */
+
+/* --- Cross out -----------------------------------------------------------
+   A diagonal stroke with a ground-coloured halo beneath it so it stays readable
+   over busy colour art. Diagonal rather than horizontal on purpose: a horizontal
+   rule over a picture reads as a line ON the picture, a diagonal reads as struck
+   through. The art stays fully legible — that is what separates cross-out from
+   delete, exactly as it does for words. */
+.icon-cell.mark--crossout {
+  text-decoration: none;
+}
+
+.icon-cell.mark--crossout::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 4px;
+  background-image:
+    linear-gradient(to top right,
+      transparent calc(50% - 1px), var(--mark-color, var(--color-strike-default)) calc(50% - 1px),
+      var(--mark-color, var(--color-strike-default)) calc(50% + 1px), transparent calc(50% + 1px)),
+    linear-gradient(to top right,
+      transparent calc(50% - 2.5px), var(--color-bg) calc(50% - 2.5px),
+      var(--color-bg) calc(50% + 2.5px), transparent calc(50% + 2.5px));
+}
+
+/* --- Delete --------------------------------------------------------------
+   Carries over. The grayscale is the one addition: a 16%-opacity emoji still
+   shouts its hue in a way 16%-opacity text never does, and the point of delete
+   is to stop competing for attention. */
+.icon-cell.mark--delete {
+  opacity: 0.16;
+  filter: grayscale(1);
+}
+
+/* --- Underline -----------------------------------------------------------
+   A bar along the bottom edge, inside the cell. The weakest translation of the
+   five — under a word an underline is a reading gesture, under a picture it is a
+   coloured bar — but it earns its place as a second colour-codable tag that
+   costs almost none of the tile. */
+.icon-cell.mark--underline {
+  text-decoration: none;
+}
+
+.icon-cell.mark--underline::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 2px;
+  height: 3px;
+  border-radius: 2px;
+  background-color: var(--mark-color, var(--color-accent));
+}
+
+/* --- Highlight -----------------------------------------------------------
+   Fills the cell instead of painting behind glyphs. The word rule's
+   `box-shadow: 0 0 0 2px` spills 2px past the element, which in a 2px-gap grid
+   paints onto the neighbours; drop it. `color:` is dropped too — no text. */
+.icon-cell.mark--highlight {
+  --tile-plate: var(--mark-color, var(--hl-yellow));
+  box-shadow: none;
+}
+
+/* --- Box / circle --------------------------------------------------------
+   The best conceptual fit of the five: circling a cell is the native gesture on
+   a grid rather than a borrowed one. But the word rule draws the ring OUTSIDE
+   the element (2px ground + 3.5px colour), which here would collide with all
+   eight neighbours. Drawn inset instead, and on an overlay rather than on the
+   tile — putting `border-radius: 50%` on the tile itself would clip its
+   background-image and shear the artwork's corners. */
+.icon-cell.mark--box,
+.icon-cell.mark--circle {
+  box-shadow: none;
+}
+
+.icon-cell.mark--box::after,
+.icon-cell.mark--circle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border: 2px solid var(--mark-color, var(--color-accent));
+}
+
+.icon-cell.mark--box::after {
+  border-radius: 4px;
+}
+
+.icon-cell.mark--circle::after {
+  border-radius: 50%;
+}
+
+/* --- Silhouette tiles (The Killer Is An Icon) ----------------------------
+   game-icons are alpha SILHOUETTES: the atlas carries only the icon's shape in
+   its alpha channel, and the theme paints it. The ink is a masked ::before
+   coloured `--color-ink`, so it comes out off-white on the night ground and
+   near-black on the cream page — one atlas, both themes, matching the printed
+   white-on-black at night and inverting cleanly on paper. The plate is the page
+   itself (transparent), with no translucent lift, so the grid reads as the solid
+   field the print shows; a highlight mark still tints behind the ink because it
+   sets --tile-plate.
+
+   `mask-image` is Safari 15.4+, inside the 16.6 floor — but a mask that silently
+   fails would render an INVISIBLE grid, so the @supports fallback below paints the
+   same atlas as a plain background-image. Its RGB is white, so the fallback shows
+   the night look (white on a forced-dark plate) on anything without mask support.
+   Verify the mask on the real iOS 16.7.16 device before shipping. */
+.icon-cell--silhouette {
+  --tile-plate: transparent; /* page shows through; overrides the night 12% lift */
+}
+
+/* Silhouette highlight is a TRANSLUCENT tint, unlike the opaque plate the colour-tile
+   titles (IACBTM etc.) use. Here the ink is a masked ::before painted ON TOP of the
+   plate, so a fully-opaque pastel sat right under the ink and washed the icon shape
+   out — worst in night mode, where the ink is off-white on a bright pastel. A ~40%
+   wash keeps the highlight clearly coloured while the page shows through enough for the
+   ink to stay legible in both themes. Scoped to silhouette so the shipped colour-tile
+   titles are untouched. `color-mix` is Safari 16.2+, inside the 16.6 floor (verify on
+   the 16.7 device). */
+.icon-cell--silhouette.mark--highlight {
+  --tile-plate: color-mix(in srgb, var(--mark-color, var(--hl-yellow)) 40%, transparent);
+}
+.icon-cell--silhouette::before {
+  content: '';
+  position: absolute;
+  inset: var(--tile-pad, 2px);
+  background-color: var(--color-ink);
+  -webkit-mask-image: var(--atlas);
+          mask-image: var(--atlas);
+  -webkit-mask-size: var(--mask-size);
+          mask-size: var(--mask-size);
+  -webkit-mask-position: var(--mask-pos);
+          mask-position: var(--mask-pos);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+}
+
+@supports not ((mask-image: none) or (-webkit-mask-image: none)) {
+  .icon-cell--silhouette::before {
+    display: none;
+  }
+  .icon-cell--silhouette {
+    background-image: var(--atlas);
+    background-size: var(--mask-size);
+    background-position: var(--mask-pos);
+    background-repeat: no-repeat;
+    background-color: #1a1a1a; /* force a dark plate so the white atlas reads */
+  }
+}

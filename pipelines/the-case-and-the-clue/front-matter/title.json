@@ -1,0 +1,8 @@
+{
+  "_note": "PER-TITLE. Title page.\n\nTitle is 'The Case and The Clue' (author 2026-08-10). This is the free DEMO / sampler and it deliberately does NOT use the 'The Killer Is Not the ___' series branding — the author chose a stand-apart sampler name. If the title ever changes, change the matching line in colophon.json too.\n\nCover art is SUPPLIED BY THE AUTHOR (received 2026-08-10). src points at /demo-cover.png; export_book_json.py inlines it from public/ as a data URI at build time and warns if it is missing. NOTE THE .png: make_cover_asset.py tries palette-PNG and JPEG and keeps whichever is smaller, and for this flat vector-style cover PNG won on BOTH size and quality (189 KB vs 221 KB, and no JPEG ringing along the letterforms). If the cover art is ever replaced with something photographic the script will emit .jpg instead — it prints which, and THIS src must be changed to match or the title page silently goes blank. Filename is deliberately NEUTRAL and does not name the answer — Book Two shipped a cover file named after its answer, which leaks its answer in the image URL to anyone who looks. Do not rename it to anything containing the killer's name."
+  ,
+  "layout": "centered",
+  "blocks": [
+    {"id": "fm-title-img", "type": "image", "src": "/demo-cover.png", "text": "The Case and The Clue"}
+  ]
+}

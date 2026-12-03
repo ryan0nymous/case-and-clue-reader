@@ -1,0 +1,345 @@
+/* lists-overlay — flat CSS (iOS 16.7.16 safe). Mirrors clue-overlay: a plain
+   positioned drawer + a floating, translucent pinned card. */
+
+/* --- Header button ------------------------------------------------------- */
+.lists-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 32px;
+  padding: 0.25rem 0.45rem;
+  font-family: var(--ui-font);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.14);
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.lists-button__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  font-size: 0.65rem;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-radius: 999px;
+}
+
+/* --- Drawer layer -------------------------------------------------------- */
+.lists-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.lists-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--shadow-rgb), 0.55);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.lists-layer.is-open {
+  pointer-events: auto;
+}
+
+.lists-layer.is-open .lists-backdrop {
+  opacity: 1;
+}
+
+.lists-drawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 78vh;
+  max-height: 78dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border-top: 1px solid rgba(var(--tint-rgb), 0.12);
+  border-radius: 14px 14px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  transform: translateY(100%);
+  transition: transform 240ms ease;
+}
+
+.lists-layer.is-open .lists-drawer {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lists-drawer,
+  .lists-backdrop {
+    transition: none;
+  }
+}
+
+.lists-drawer__head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1rem 0.3rem;
+}
+
+.lists-drawer__title {
+  margin: 0;
+  font-family: var(--reading-font);
+  font-size: 1.2rem;
+  color: var(--color-ink);
+}
+
+.lists-drawer__close {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.1rem;
+  color: var(--color-ink-dim);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lists-drawer__hint {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 1rem 0.6rem;
+  font-family: var(--ui-font);
+  font-size: 0.75rem;
+  color: var(--color-ink-dim);
+}
+
+.lists-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  list-style: none;
+  margin: 0;
+  padding: 0 0.5rem 1rem;
+}
+
+.lists-item {
+  border-bottom: 1px solid rgba(var(--tint-rgb), 0.06);
+}
+
+.lists-item.is-pinned {
+  background: rgba(var(--accent-rgb), 0.08);
+  border-radius: 6px;
+}
+
+.lists-item__row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lists-item__head {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 0.4rem;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.lists-item__chevron {
+  flex: 0 0 auto;
+  width: 1rem;
+  color: var(--color-ink-dim);
+  font-size: 0.8rem;
+}
+
+.lists-item__label {
+  flex: 1 1 auto;
+  font-family: var(--reading-font);
+  font-size: 1rem;
+  color: var(--color-ink);
+}
+
+.lists-item__count {
+  flex: 0 0 auto;
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  color: var(--color-ink-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.lists-pin {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.15rem;
+  color: var(--color-ink-dim);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.lists-pin.is-pinned {
+  color: var(--color-accent);
+}
+
+/* film chips (drawer) — alphabetical, wrap, easy to scan */
+.lists-films {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.4rem 0.7rem 1.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.lists-film {
+  font-family: var(--reading-font);
+  font-size: 0.85rem;
+  color: var(--color-ink);
+  background: rgba(var(--tint-rgb), 0.08);
+  border: 0;
+  border-radius: 5px;
+  padding: 0.2rem 0.5rem;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* struck = found / eliminated: crossed out and faded. Shared by drawer + pinned. */
+.lists-film.is-struck,
+.pinned-list__film.is-struck {
+  text-decoration: line-through;
+  color: var(--color-ink-dim);
+  opacity: 0.5;
+  background: transparent;
+}
+
+/* --- Pinned lists card (persists across page turns) --------------------- */
+.pinned-lists {
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: calc(100% + 0.4rem);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  max-height: 32vh;
+  background: rgba(var(--surface-float-rgb), 0.78);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  border: 1px solid rgba(var(--accent-rgb), 0.32);
+  border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(var(--shadow-rgb), 0.38);
+  overflow: hidden;
+}
+
+.pinned-lists.is-collapsed {
+  left: auto;
+  right: 0.5rem;
+  border-radius: 999px;
+}
+
+.pinned-lists__toggle {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 28px;
+  padding: 0.25rem 0.7rem;
+  font-family: var(--ui-font);
+  font-size: 0.64rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.pinned-lists__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 0 0.55rem 0.5rem;
+}
+
+.pinned-list + .pinned-list {
+  border-top: 1px solid rgba(var(--tint-rgb), 0.1);
+  margin-top: 0.4rem;
+  padding-top: 0.4rem;
+}
+
+.pinned-list__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pinned-list__label {
+  font-family: var(--ui-font);
+  font-size: 0.66rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.pinned-list__unpin {
+  min-width: 30px;
+  min-height: 30px;
+  font-size: 0.75rem;
+  color: var(--color-ink-dim);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pinned-list__films {
+  list-style: none;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.pinned-list__film {
+  font-family: var(--reading-font);
+  font-size: 0.8rem;
+  color: var(--color-ink);
+  background: rgba(var(--tint-rgb), 0.1);
+  border: 0;
+  border-radius: 4px;
+  padding: 0.15rem 0.45rem;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}

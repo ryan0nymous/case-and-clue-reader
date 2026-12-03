@@ -1,0 +1,38 @@
+{
+  "name": "mystery-reader",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Case & Clue Reader — standalone ebook-style reader for suspect-elimination mystery puzzle books.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:title": "node scripts/build-title.mjs",
+    "build:single": "node scripts/build-single-file.mjs",
+    "preview": "vite preview",
+    "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
+    "format": "prettier --write \"src/**/*.{js,jsx,css}\"",
+    "validate:book": "node scripts/validate-book.mjs",
+    "book:cover": "node scripts/embed-cover.mjs",
+    "book:registry": "python pipelines/word/parse_registry.py",
+    "book:export": "python pipelines/word/export_book_json.py",
+    "book:build": "npm run book:export && npm run validate:book",
+    "test:history": "node scripts/test-history.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^8.57.1",
+    "eslint-plugin-react": "^7.37.4",
+    "eslint-plugin-react-hooks": "^4.6.2",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "prettier": "^3.4.2",
+    "vite": "^5.4.11"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

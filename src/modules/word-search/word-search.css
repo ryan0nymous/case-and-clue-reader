@@ -1,0 +1,146 @@
+/* word-search: flat CSS (no native nesting; Safari 16.6 floor). Colours only from theme
+   tokens, so Night and Paper both work. The grid is sized from the viewport so a 15x15
+   still fits a 375px phone (about 22px a cell). */
+
+.ws {
+  margin: 0.6rem 0 1rem;
+}
+
+.ws-box {
+  position: relative;
+  width: min(100%, 34rem);
+  margin: 0 auto;
+  aspect-ratio: var(--ws-cols) / var(--ws-rows);
+  /* Scrollable on purpose: a swipe scrolls the page. Ringing starts only after a short hold,
+     and LetterGrid then cancels touchmove so the page stays put mid-ring. manipulation also
+     drops the double-tap-zoom delay, so a tap circles a letter at once. */
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: crosshair;
+}
+
+.ws--sample .ws-box {
+  width: min(60%, 14rem);
+  cursor: default;
+  touch-action: auto;
+}
+
+.ws-rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ws-ring {
+  stroke-width: 0.78;
+  stroke-linecap: round;
+  stroke-opacity: 0.55;
+}
+
+.ws-ring--yellow { stroke: var(--hl-yellow, #f2d675); }
+.ws-ring--green { stroke: var(--hl-green, #9fd8a4); }
+.ws-ring--blue { stroke: var(--hl-blue, #9cc3ee); }
+.ws-ring--pink { stroke: var(--hl-pink, #f0a8c8); }
+
+.ws-circle {
+  fill: none;
+  stroke: var(--color-accent, #c9a227);
+  stroke-width: 0.075;
+}
+
+.ws-ring--drag {
+  stroke: var(--color-accent, #c9a227);
+  stroke-opacity: 0.35;
+}
+
+.ws-letters {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--ws-cols), 1fr);
+  grid-template-rows: repeat(var(--ws-rows), 1fr);
+  font-family: var(--reading-font);
+  font-size: calc(min(88vw, 34rem) / var(--ws-cols) * 0.56);
+  color: var(--color-ink);
+}
+
+.ws--sample .ws-letters {
+  font-size: calc(min(52vw, 14rem) / var(--ws-cols) * 0.56);
+}
+
+.ws-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.ws-caption {
+  margin-top: 0.4rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--color-ink-dim, var(--color-ink));
+}
+
+.ws-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: min(100%, 34rem);
+  margin: 0.5rem auto 0;
+  font-size: 0.85rem;
+  color: var(--color-ink-dim, var(--color-ink));
+}
+
+.ws-erase {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.ws-erase.is-on {
+  color: var(--color-accent, #c9a227);
+  font-weight: 600;
+}
+
+.ws--erase .ws-box {
+  cursor: pointer;
+}
+
+.ws-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 0.9rem;
+  width: min(100%, 34rem);
+  margin: 0.7rem auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ws-word {
+  padding: 0.15rem 0.1rem;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--reading-font);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+
+.ws-word:disabled {
+  color: var(--color-ink);
+  opacity: 1;
+}
+
+.ws-word.is-ticked {
+  text-decoration: line-through;
+  color: var(--color-ink-dim, var(--color-ink));
+}

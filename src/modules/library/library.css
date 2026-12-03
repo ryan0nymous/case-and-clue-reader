@@ -1,0 +1,309 @@
+/* library — flat CSS (no native nesting; iOS 16.7.16 safe). */
+
+.library,
+.instructions {
+  /* Fixed overlay so it covers the reader when opened from the contents menu.
+     (Also fine as a standalone full-screen view.) */
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+/* --- Library header ------------------------------------------------------ */
+.library__header {
+  flex: 0 0 auto;
+  position: relative;
+  padding: calc(env(safe-area-inset-top) + 1.5rem) 1.25rem 1rem;
+  border-bottom: 1px solid rgba(var(--tint-rgb), 0.08);
+}
+
+.library__wordmark {
+  margin: 0;
+  font-family: var(--reading-font);
+  font-size: 1.6rem;
+  letter-spacing: 0.02em;
+  color: var(--color-ink);
+}
+
+.library__tagline {
+  margin: 0.2rem 0 0;
+  font-family: var(--ui-font);
+  font-size: 0.82rem;
+  color: var(--color-ink-dim);
+}
+
+.library__help {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 1.5rem);
+  right: 1.25rem;
+  min-height: 36px;
+  padding: 0.3rem 0.8rem;
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.14);
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* --- Shelf --------------------------------------------------------------- */
+.library__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 1rem 1.25rem calc(env(safe-area-inset-bottom) + 2rem);
+}
+
+.library__section {
+  margin-bottom: 1.5rem;
+}
+
+.library__section-title {
+  margin: 0.5rem 0 0.75rem;
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.library__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 34rem) {
+  .library__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* --- Book card ----------------------------------------------------------- */
+.book-card {
+  display: flex;
+  gap: 0.9rem;
+  padding: 0;
+  text-align: left;
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  color: var(--color-ink);
+}
+
+.book-card__cover {
+  flex: 0 0 96px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.7rem 0.6rem;
+  background: linear-gradient(150deg, var(--accent), rgba(var(--shadow-rgb), 0.35));
+  min-height: 132px;
+}
+
+.book-card__cover-title {
+  font-family: var(--reading-font);
+  font-size: 0.9rem;
+  line-height: 1.15;
+  color: var(--color-on-accent);
+  font-weight: 600;
+}
+
+.book-card__tier {
+  align-self: flex-start;
+  font-family: var(--ui-font);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.12rem 0.4rem;
+  border-radius: 999px;
+}
+
+.book-card__tier--free {
+  color: var(--color-on-accent);
+  background: rgba(var(--tint-rgb), 0.85);
+}
+
+.book-card__tier--premium {
+  color: var(--color-on-accent);
+  background: rgba(var(--on-accent-rgb), 0.28);
+  border: 1px solid rgba(var(--on-accent-rgb), 0.4);
+}
+
+.book-card__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem 0.85rem 0.75rem 0;
+}
+
+.book-card__title {
+  margin: 0;
+  font-family: var(--reading-font);
+  font-size: 1.05rem;
+  color: var(--color-ink);
+}
+
+.book-card__author {
+  margin: 0.1rem 0 0;
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  color: var(--color-ink-dim);
+}
+
+.book-card__blurb {
+  margin: 0.4rem 0 0;
+  font-family: var(--ui-font);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--color-ink-dim);
+}
+
+.book-card__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.book-card__stats li {
+  font-family: var(--ui-font);
+  font-size: 0.66rem;
+  color: var(--color-ink-dim);
+  padding: 0.12rem 0.45rem;
+  border: 1px solid rgba(var(--tint-rgb), 0.12);
+  border-radius: 999px;
+}
+
+.book-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.6rem;
+  font-family: var(--ui-font);
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+.book-card__cta-arrow {
+  transition: transform 150ms ease;
+}
+
+.book-card:hover .book-card__cta-arrow {
+  transform: translateX(3px);
+}
+
+/* --- Instructions -------------------------------------------------------- */
+.instructions__header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: calc(env(safe-area-inset-top) + 0.6rem) 1rem 0.6rem;
+  border-bottom: 1px solid rgba(var(--tint-rgb), 0.08);
+}
+
+.instructions__back {
+  min-height: 40px;
+  padding: 0.3rem 0.6rem 0.3rem 0;
+  font-family: var(--ui-font);
+  font-size: 0.85rem;
+  color: var(--color-accent);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.instructions__title {
+  font-family: var(--ui-font);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-dim);
+}
+
+.instructions__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.instructions__body {
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  padding: 1.25rem 1.25rem calc(env(safe-area-inset-bottom) + 2rem);
+  font-family: var(--reading-font);
+  color: var(--color-ink);
+}
+
+/* The Docs overlay renders a real book page, and `.reader-page` carries its own reading
+   column + padding. The overlay body already provides both, so strip the inner copy or
+   the content ends up double-padded in a narrower column than it should be. */
+.instructions__body .reader-page {
+  max-width: none;
+  padding: 0;
+}
+
+.instructions__lead {
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--color-ink);
+  margin: 0 0 1.25rem;
+}
+
+.instructions__body h2 {
+  font-family: var(--ui-font);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin: 1.5rem 0 0.5rem;
+}
+
+.instructions__body ul {
+  margin: 0.3rem 0;
+  padding-left: 1.1rem;
+}
+
+.instructions__body li {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 0.35rem 0;
+}
+
+.instructions__body ul ul {
+  margin: 0.25rem 0;
+}
+
+.instructions__body ul ul li {
+  font-size: 0.9rem;
+  color: var(--color-ink-dim);
+}
+
+.instructions__foot {
+  margin-top: 1.5rem;
+  font-style: italic;
+  color: var(--color-ink-dim);
+}

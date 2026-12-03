@@ -1,0 +1,15 @@
+{
+  "_note": "Page order for the DEMO title. Mirrors pipelines/the-killer-isnt-the-koala-3/front-matter.manifest.json — see Book One's manifest for the entry-kind reference. The {\"generated\": \"shop\"} entry in 'back' is the point of this whole title: it renders a QR code AND a real clickable link to the Etsy shop, and carries a tocTitle so it also appears in the contents menu.",
+  "pages": [
+    {"file": "title.json"},
+    {"file": "colophon.json"},
+    {"file": "introduction.json"},
+    {"shared": "how-to-play.json"},
+    {"file": "how-to-read.json"},
+    {"generated": "clues"}
+  ],
+  "back": [
+    {"file": "solve.json"},
+    {"generated": "shop"}
+  ]
+}

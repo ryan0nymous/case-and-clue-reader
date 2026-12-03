@@ -1,0 +1,1078 @@
+/* solve-check — flat CSS (no native nesting; iOS 16.7.16 safe).
+   Mirrors the .instructions full-screen overlay pattern (library module). */
+
+.solve {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.solve__header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: calc(env(safe-area-inset-top) + 0.6rem) 1rem 0.6rem;
+  border-bottom: 1px solid rgba(var(--tint-rgb), 0.08);
+}
+
+.solve__back {
+  min-height: 40px;
+  padding: 0.3rem 0.6rem 0.3rem 0;
+  font-family: var(--ui-font);
+  font-size: 0.85rem;
+  color: var(--color-accent);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.solve__title {
+  font-family: var(--ui-font);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-dim);
+}
+
+.solve__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.solve__body {
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem calc(env(safe-area-inset-bottom) + 2rem);
+  font-family: var(--reading-font);
+  color: var(--color-ink);
+}
+
+.solve__lead {
+  font-size: 1.05rem;
+  line-height: 1.55;
+  margin: 0 0 1.5rem;
+}
+
+.solve__input {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.7rem 0.8rem;
+  margin: 0 0 1rem;
+  font-family: var(--reading-font);
+  font-size: 1.25rem;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.16);
+  border-radius: 8px;
+}
+
+.solve__input::placeholder {
+  color: var(--color-ink-dim);
+}
+
+.solve__submit {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  font-family: var(--ui-font);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.solve__submit:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Finale gateway button on the case-completing solve screen. Prominent accent pill,
+   with room above it so it reads as the next step after the afterword. */
+.solve__conclude {
+  display: block;
+  margin: 1.6rem auto 0.5rem;
+  min-height: 50px;
+  padding: 0 2.2rem;
+  font-family: var(--ui-font);
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 3px 14px rgba(var(--accent-rgb), 0.45);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.solve__result {
+  font-family: var(--ui-font);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 1rem 0 0;
+}
+
+.solve__result--wrong {
+  color: var(--color-ink-dim);
+}
+
+/* --- Victory ------------------------------------------------------------- */
+.solve__victory {
+  position: relative;
+  text-align: center;
+  padding-top: 1rem;
+}
+
+.solve__victory-heading {
+  font-family: var(--heading-font, var(--reading-font));
+  /* Scale with viewport so a longer heading (e.g. "The Killer Is Revealed!") never clips
+     on a narrow screen while staying big on desktop. */
+  font-size: clamp(1.6rem, 6.5vw, 2.4rem);
+  line-height: 1.15;
+  color: var(--heading-color, var(--color-accent));
+  margin: 0 0 0.6rem;
+  overflow-wrap: break-word;
+  animation: solve-heading-in 700ms ease-out both;
+}
+
+.solve__victory-sub {
+  font-size: 1.1rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+  margin: 0 0 1.5rem;
+}
+
+.solve__reveal-image {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+  margin: 0 auto 1.5rem;
+  border-radius: 10px;
+  box-shadow: 0 6px 22px rgba(var(--shadow-rgb), 0.35);
+  /* Reveal entrance: the art animates in — scales up out of a blur while it fades in,
+     with a small overshoot for a "stamped down" feel. Heading leads it in slightly. */
+  animation: solve-reveal-in 950ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* Big win moment: the reveal fills the panel instead of sitting as a small inset frame.
+   Opt-in via answerKey.revealFill. On a phone it breaks out of the body's side padding to
+   run edge to edge; on wider screens it fills the reader column (capped by .solve__body's
+   own max-width so a low-res source is never blown up past legibility). */
+.solve__reveal-image--fill {
+  max-width: none;
+  width: calc(100% + 2.5rem);
+  margin-left: -1.25rem;
+  margin-right: -1.25rem;
+  margin-bottom: 1.75rem;
+  border-radius: 0;
+  box-shadow: 0 14px 48px rgba(var(--shadow-rgb), 0.5);
+  background: #000;
+}
+
+@media (min-width: 40rem) {
+  .solve__reveal-image--fill {
+    width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    border-radius: 12px;
+  }
+}
+
+/* Reveal sequence wrapper. When it carries controls, the media sits tighter to them so the
+   control bar reads as belonging to the reveal rather than floating loose beneath it. */
+.solve__reveal {
+  margin-bottom: 1.5rem;
+}
+
+.solve__reveal--interactive .solve__reveal-image {
+  margin-bottom: 0.75rem;
+}
+
+.solve__reveal-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.solve__reveal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  font-family: var(--ui-font);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.28);
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.solve__reveal-btn.is-on {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+@keyframes solve-reveal-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.55) translateY(26px);
+    filter: blur(8px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.06) translateY(0);
+    filter: blur(0);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes solve-heading-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.solve__explanation {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  text-align: left;
+  margin-top: 1rem;
+}
+
+/* The book's closing note. Ruled off and italic so it reads as the narrator speaking
+   to the reader, rather than more of the puzzle explanation above it. */
+.solve__afterword {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(var(--tint-rgb), 0.14);
+  text-align: left;
+}
+
+.solve__afterword-para {
+  font-family: var(--reading-font);
+  font-size: 1.02rem;
+  font-style: italic;
+  line-height: 1.65;
+  color: var(--color-ink);
+  margin: 0 0 0.9rem;
+}
+
+.solve__afterword-para:last-child {
+  margin-bottom: 0;
+}
+
+/* --- Sign-off (signature line + logo) -------------------------------------
+   Closes the afterword. Centred rather than left-aligned like the afterword
+   paragraphs above it, so it reads as a mark at the foot of a letter instead of
+   another sentence. Both parts are optional; the margin lives on the wrapper so
+   a logo-only or line-only sign-off is spaced the same either way.
+   Flat CSS, no nesting — Safari 16.6 floor. */
+.solve__signoff {
+  margin-top: 1.75rem;
+  text-align: center;
+}
+
+.solve__signoff-text {
+  font-family: var(--reading-font);
+  font-size: 1.02rem;
+  font-style: italic;
+  color: var(--color-ink);
+  margin: 0;
+}
+
+/* Sized under the reveal image's 16rem: this is a mark, not artwork. 10rem rather
+   than the 7rem first tried, because a brand mark here is a full square wordmark —
+   at 7rem the lettering was too small to read, which defeats the point of a logo.
+   The radius matches .solve__reveal-image: these marks come with their own solid
+   background, so without it they read as a hard rectangle pasted on the panel.
+   Base64-inlined into the download like every other image, so keep the source small
+   — see make_signature_asset.py in the title's pipeline. */
+.solve__signoff-logo {
+  display: block;
+  width: 100%;
+  max-width: 10rem;
+  height: auto;
+  margin: 0.75rem auto 0;
+  border-radius: 10px;
+}
+
+/* --- Confetti -------------------------------------------------------------
+   Pure CSS, one-shot, covers the whole screen (fixed, above the panel content).
+   Pieces fall from just above the viewport to well past its bottom, rotating and
+   drifting sideways, fading out near the end. */
+.confetti {
+  position: fixed;
+  inset: -1.5rem 0 auto 0;
+  z-index: 1;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.confetti__piece {
+  position: absolute;
+  top: 0;
+  border-radius: 1px;
+  opacity: 0;
+  animation-name: confetti-fall;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--confetti-drift), 115vh) rotate(var(--confetti-rotate));
+    opacity: 0;
+  }
+}
+
+/* Icon medallions raining with the confetti — a black disc with the named mask,
+   from the guest register's printed-icon. Same fall animation as the paper pieces. */
+.confetti__icon {
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  opacity: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  animation-name: confetti-fall;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
+}
+
+/* Casino variant: poker chips + gold coins raining, same fall animation. Chips are a
+   ringed disc in the felt palette (--chip-color); coins are a gold radial gradient with
+   a rim. */
+.confetti__disc {
+  position: absolute;
+  top: 0;
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  animation-name: confetti-fall;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
+}
+
+.confetti__disc--chip {
+  background: var(--chip-color, #c8202b);
+  border: 2px dashed rgba(255, 255, 255, 0.9);
+}
+
+.confetti__disc--coin {
+  background: radial-gradient(circle at 38% 34%, #ffe9a8 0%, #e7b53d 45%, #b8862a 100%);
+  border: 1px solid rgba(120, 80, 12, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti__piece,
+  .confetti__disc,
+  .confetti__icon {
+    animation: none;
+    opacity: 0;
+  }
+  /* Keep the reveal, drop the motion: a simple fade instead of the scale/blur entrance. */
+  .solve__reveal-image {
+    animation: solve-reveal-fade 500ms ease-out both;
+  }
+  .solve__victory-heading {
+    animation: none;
+  }
+}
+
+@keyframes solve-reveal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The named guest, shown on the win screen — a medallion above the heading so the
+   celebration says WHO as well as "correct". Data-URI printed-icon, theme-independent. */
+.solve__caught {
+  display: block;
+  width: 6.5rem;
+  height: 6.5rem;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--color-accent);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.25);
+}
+
+/* --- Arm-then-tap answering (titles whose answer is a cell, not a name) ------
+   Flat CSS, no nesting — iOS 16.7.16 floor. */
+
+/* Sits ABOVE the tool dock but never over the grid: the reader has to see the
+   page to choose from it. */
+.solve-armed {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.solve-armed__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  font-family: var(--ui-font);
+  font-size: 0.82rem;
+}
+
+.solve-armed__cancel {
+  margin-left: auto;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid currentColor;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--ui-font);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.solve-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: rgba(var(--scrim-rgb), 0.55);
+}
+
+.solve-confirm__panel {
+  width: 100%;
+  max-width: 20rem;
+  padding: 1.25rem;
+  border-radius: 12px;
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.solve-confirm__heading {
+  margin: 0 0 0.9rem;
+  font-family: var(--reading-font);
+  font-size: 1.1rem;
+  color: var(--color-ink);
+}
+
+/* Large on purpose. The grid runs at ~36-60px per cell, well under a comfortable
+   tap target, so this is the reader's chance to see WHICH icon they actually hit
+   before the guess is spent. */
+.solve-confirm__tile {
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 0.75rem;
+  background-repeat: no-repeat;
+  border-radius: 8px;
+}
+
+.solve-confirm__where {
+  margin: 0 0 1.1rem;
+  font-family: var(--ui-font);
+  font-size: 0.85rem;
+  color: var(--color-ink-dim);
+}
+
+.solve-confirm__actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.solve-confirm__back,
+.solve-confirm__go {
+  flex: 1 1 0;
+  padding: 0.65rem 0.5rem;
+  border-radius: 8px;
+  font-family: var(--ui-font);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.solve-confirm__back {
+  border: 1px solid rgba(var(--tint-rgb), 0.25);
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.solve-confirm__go {
+  border: none;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* Optional win-screen call-to-action (a note + a tappable pill link). Per-title via
+   answerKey.ctaUrl/ctaText/ctaLabel; renders nothing when unset. */
+.solve__cta {
+  margin-top: 1.75rem;
+  text-align: center;
+}
+
+.solve__cta-text {
+  font-family: var(--ui-font);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--color-ink-dim);
+  margin: 0 auto 0.75rem;
+  max-width: 26rem;
+}
+
+.solve__cta-link {
+  display: inline-block;
+  min-height: 44px;
+  padding: 0.6rem 1.2rem;
+  font-family: var(--ui-font);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  background: transparent;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* ---------------------------------------------------------------------------
+   Branching lobby (the witness-select hub). z-index 55: above the reader, below
+   the concealed-finale surprise (60) so the surprise always sits on top.
+   --------------------------------------------------------------------------- */
+.branching-lobby {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: var(--color-bg, var(--color-surface));
+  overflow-y: auto;
+}
+.branching-lobby__inner {
+  width: 100%;
+  max-width: 26rem;
+  margin: auto;
+  text-align: center;
+}
+.branching-lobby__back {
+  position: absolute;
+  top: max(0.9rem, env(safe-area-inset-top, 0));
+  left: 0.9rem;
+  padding: 0.5rem 0.8rem;
+  font-family: var(--ui-font);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-ink-dim);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.branching-lobby__back:active {
+  opacity: 0.6;
+}
+.branching-lobby__eyebrow {
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin: 0 0 0.6rem;
+}
+.branching-lobby__title {
+  font-family: var(--display-font, var(--ui-font));
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--color-ink);
+  margin: 0 0 0.7rem;
+}
+.branching-lobby__intro {
+  font-family: var(--ui-font);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--color-ink-dim);
+  margin: 0 auto 1.6rem;
+  max-width: 22rem;
+}
+.branching-lobby__cards {
+  list-style: none;
+  margin: 0 0 1.2rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.branching-lobby__card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.9rem;
+  padding: 1rem 1.15rem;
+  text-align: left;
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.22);
+  border-radius: 13px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: border-color 0.15s ease, transform 0.06s ease;
+}
+.branching-lobby__card:active {
+  transform: scale(0.985);
+}
+.branching-lobby__card.is-solved {
+  border-color: rgba(var(--tint-rgb), 0.4);
+  background: rgba(var(--tint-rgb), 0.06);
+}
+.branching-lobby__card--finale {
+  border-color: var(--color-accent);
+  background: rgba(var(--tint-rgb), 0.1);
+}
+/* a.card resets: links styled as cards shouldn't look like links */
+a.branching-lobby__card {
+  text-decoration: none;
+  color: inherit;
+}
+/* Locked (demo): ghosted + italic, a dashed border and a lock. */
+.branching-lobby__card--locked {
+  opacity: 0.62;
+  background: transparent;
+  border-style: dashed;
+  cursor: pointer;
+}
+.branching-lobby__card--locked .branching-lobby__card-label {
+  font-style: italic;
+  font-weight: 600;
+  color: var(--color-ink-dim);
+}
+.branching-lobby__card--locked .branching-lobby__card-badge {
+  color: var(--color-ink-dim);
+  font-size: 1rem;
+}
+/* Shop CTA card at the foot of the board (demo): a filled accent pill. */
+.branching-lobby__fullversion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0.2rem 0 1rem;
+  padding: 0.85rem 1.15rem;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 13px;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  box-shadow: 0 3px 14px rgba(var(--accent-rgb), 0.4);
+  -webkit-tap-highlight-color: transparent;
+}
+.branching-lobby__fullversion-label {
+  font-family: var(--display-font, var(--ui-font));
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.branching-lobby__fullversion-note {
+  font-family: var(--ui-font);
+  font-size: 0.78rem;
+  opacity: 0.9;
+}
+.branching-lobby__card-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+.branching-lobby__card-label {
+  font-family: var(--display-font, var(--ui-font));
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.branching-lobby__card-state {
+  font-family: var(--ui-font);
+  font-size: 0.8rem;
+  color: var(--color-ink-dim);
+}
+.branching-lobby__card-badge {
+  flex: 0 0 auto;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  line-height: 1;
+}
+.branching-lobby__card.is-solved .branching-lobby__card-badge {
+  color: var(--color-accent);
+}
+.branching-lobby__progress {
+  font-family: var(--ui-font);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-dim);
+  margin: 0;
+}
+/* The inline "Tap to Begin" launch button, sitting below the choice page's prose (rendered
+   in-flow via the page overlay). Presses open the account cards. */
+.account-begin {
+  display: flex;
+  justify-content: center;
+  margin: 1.75rem 0 0.5rem;
+}
+.account-begin__btn {
+  width: 100%;
+  max-width: 20rem;
+  padding: 1.15rem 1.5rem;
+  font-family: var(--display-font, var(--ui-font));
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(var(--tint-rgb), 0.35);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 0.06s ease, opacity 0.15s ease;
+}
+.account-begin__btn:active {
+  transform: scale(0.97);
+  opacity: 0.9;
+}
+
+/* Witness detail (lobby step two): a short intro + this account's clues, then Start. */
+.branching-lobby__inner--detail {
+  text-align: left;
+  /* Clear the absolute back button (which drops to the notch on iOS) so the Part label
+     underneath it never collides with "‹ Case Board". */
+  padding-top: max(2.6rem, calc(env(safe-area-inset-top, 0px) + 2.4rem));
+}
+.branching-lobby__inner--detail .branching-lobby__eyebrow {
+  text-align: center;
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  color: var(--color-ink);
+}
+.branching-lobby__witness-intro {
+  font-family: var(--ui-font);
+  font-size: 0.98rem;
+  line-height: 1.55;
+  color: var(--color-ink-dim);
+  margin: 0.4rem 0 1.3rem;
+}
+/* Part 1 worked example: one real RPS round shown as icons, so readers can see the shape of
+   a round instead of parsing a wall of text. Tiles are the grid's printed white-on-black
+   form, so they read on either reading bed. */
+.branching-lobby__example {
+  margin: 0 0 1.4rem;
+  padding: 0.9rem 0.8rem 0.7rem;
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.18);
+  border-radius: 12px;
+}
+.branching-lobby__example-cap {
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin: 0 0 0.7rem;
+  text-align: center;
+}
+.branching-lobby__example-lead {
+  font-family: var(--ui-font);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+  margin: 0 0 0.8rem;
+  text-align: center;
+}
+.branching-lobby__example-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.14rem;
+  padding-bottom: 1.15rem; /* room for the guest/guard tags under the throw tiles */
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.ble-tile {
+  position: relative;
+  flex: 0 0 auto;
+}
+.ble-tile__img {
+  display: block;
+  width: 27px;
+  height: 27px;
+  border-radius: 4px;
+}
+/* the two middle icons are not part of the match -> dim them so "ignore these" is visible */
+.ble-tile--filler {
+  margin: 0 0.28rem;
+}
+.ble-tile--filler .ble-tile__img {
+  opacity: 0.28;
+}
+/* label the two actual throws so left = guest, right = guard is unmistakable */
+.ble-tile__tag {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 3px;
+  font-family: var(--ui-font);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+.ble-tile--throw .ble-tile__img {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+.branching-lobby__example-note {
+  font-family: var(--ui-font);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--color-ink-dim);
+  margin: 0.2rem 0 0;
+  text-align: center;
+}
+/* Indicator icons: the props this witness's clues turn on (candle / goblet / raven). */
+.branching-lobby__marks {
+  margin: 0 0 1.3rem;
+}
+.branching-lobby__marks-label {
+  display: block;
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin: 0 0 0.6rem;
+}
+.branching-lobby__marks-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.branching-lobby__mark {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.75rem 0.4rem 0.45rem;
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.22);
+  border-radius: 999px;
+}
+.branching-lobby__mark-icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+.branching-lobby__mark-name {
+  font-family: var(--ui-font);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.branching-lobby__clues {
+  list-style: none;
+  counter-reset: clue;
+  margin: 0 0 1.6rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.branching-lobby__clue {
+  counter-increment: clue;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 0.9rem 0.8rem 2.5rem;
+  font-family: var(--ui-font);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.2);
+  border-radius: 11px;
+}
+.branching-lobby__clue-text {
+  flex: 1;
+  min-width: 0;
+}
+.branching-lobby__clue-icon {
+  flex: 0 0 auto;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.branching-lobby__clue::before {
+  content: counter(clue);
+  position: absolute;
+  left: 0.8rem;
+  top: 0.72rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--display-font, var(--ui-font));
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-radius: 50%;
+}
+.branching-lobby__start {
+  display: block;
+  margin: 0 auto;
+}
+
+/* answerKey.celebration "note-paste" (Lost for Words): the note pastes itself together from
+   cut-out scraps, then the scissors-lens settles on the signature. See NoteReveal.jsx. */
+.note-reveal {
+  position: relative;
+}
+
+.note-slip {
+  display: inline-block;
+  margin: 0 0.06em;
+  padding: 0 0.28em;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #2a221c;
+  background: #efe6d2;
+  border-radius: 2px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: transform 550ms cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 300ms ease;
+}
+
+.note-slip.is-focused {
+  box-shadow: 0 0 0 2px #9e2a36, 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.note-lens {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Once settled, the lens lingers a moment, then lifts away so it never covers what follows;
+   the outline on the signature stays. */
+.note-reveal.is-done .note-lens {
+  opacity: 0;
+  transition: opacity 900ms ease 1000ms;
+}
+
+/* The scissors-lens SVG (NoteReveal's ScissorsLens): drawn at 0.92 scale, offset so the lens
+   centre (62, 62 in the drawing) sits on the lens point. */
+.note-lens__scissors {
+  position: absolute;
+  left: -57px;
+  top: -57px;
+  width: 184px;
+  height: 248px;
+  overflow: visible;
+  -webkit-filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+}
+
+/* What follows the note (Ribbon's lines) waits until the lens has settled. */
+.solve__afterword-rest {
+  opacity: 0;
+  transition: opacity 800ms ease;
+}
+
+.solve__afterword-rest.is-shown {
+  opacity: 1;
+  transition-delay: 1200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note-slip,
+  .solve__afterword-rest,
+  .solve__afterword-rest.is-shown,
+  .note-reveal.is-done .note-lens {
+    transition: none;
+  }
+}

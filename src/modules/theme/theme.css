@@ -1,0 +1,42 @@
+/* theme — flat CSS (no native nesting; iOS 16.7.16 safe). */
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.6rem;
+}
+
+.theme-toggle__label {
+  font-family: var(--ui-font);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-dim);
+}
+
+.theme-toggle__opts {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.theme-toggle__btn {
+  min-height: 32px;
+  padding: 0.2rem 0.7rem;
+  font-family: var(--ui-font);
+  font-size: 0.75rem;
+  color: var(--color-ink-dim);
+  background: transparent;
+  border: 1px solid rgba(var(--tint-rgb), 0.14);
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.theme-toggle__btn.is-active {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+  background: var(--color-surface-active);
+}

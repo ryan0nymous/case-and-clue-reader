@@ -1,0 +1,331 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "mystery-reader/book.schema.json",
+  "title": "Mystery Reader Book",
+  "description": "Source content for one suspect-elimination mystery puzzle book. Runtime/derived state (mark states, undo history, current page) is NOT part of this source schema; it lives in the persistence layer.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "title", "chapters", "pages", "suspects", "clues", "answerKey"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "string", "const": "1.0" },
+    "id": { "type": "string", "description": "URL-safe book slug." },
+    "title": { "type": "string" },
+    "meta": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "series": { "type": "string" },
+        "volume": { "type": "integer" },
+        "author": { "type": "string" },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard"] }
+      }
+    },
+    "features": {
+      "type": "object",
+      "description": "Per-book UI capability flags — so a design choice can differ by title instead of being hardcoded in the reader. Absent flags fall back to safe defaults.",
+      "additionalProperties": true,
+      "properties": {
+        "pageJump": {
+          "type": "boolean",
+          "description": "Whether to offer a jump-to-page control. FALSE for titles where FINDING your way to a page is the puzzle (e.g. 'The Killer Isn't Name'); may be TRUE for titles where paging is not itself part of solving."
+        },
+        "exclusions": {
+          "type": "boolean",
+          "description": "Whether to surface the exclude-region tools (rule out whole pages/chapters/ranges). Default (absent) = FALSE: only titles with clues that eliminate regions — e.g. 'the killer isn't in a chapter with X', 'not within N pages of Y' — should opt in. Positional-only titles omit it and the UI never appears."
+        },
+        "solveCheck": {
+          "type": "boolean",
+          "description": "Whether to surface the persistent Solve button. Opens a full-screen panel where the reader picks a suspect and finds out instantly (client-side, no network) whether it's the killer, revealing answerKey.explanation on a correct guess. Default (absent) = FALSE."
+        },
+        "halvesDivider": {
+          "type": "boolean",
+          "description": "Whether to offer the Settings toggle that overlays the page half-boundaries on icon grids (a line at the left/right split, and at the upper/lower split — a banded gutter for odd-row pages whose middle row is in neither half). For icon titles whose clues address page halves (e.g. 'in the lower half', 'in the right half'). Default (absent) = FALSE; the toggle itself defaults OFF when present."
+        },
+        "chipGrid": {
+          "type": "boolean",
+          "description": "Render each suspect in a word (suspect-grid) as a discrete 'chip' with normal internal spacing and a fixed gap between chips, left-aligned, instead of one justified text block. For titles whose suspects are PHRASES (e.g. movie titles: 'One Hour Photo', 'Black Swan') where the justified model's narrow no-break within-name space reads too tight and the between/within gaps can look alike. Default (absent) = FALSE: the dense justified grids (pilot, koala, icon…) keep the original render. Floor-safe (inline-block + margin)."
+        },
+        "lists": {
+          "type": "boolean",
+          "description": "Surface the Lists overlay — a header button + drawer showing the book's `namedLists` (the captor's printed reference lists in Cinecide), each pinnable so it stays on screen across page turns for checking candidates. Requires top-level `namedLists`. Default (absent) = FALSE."
+        }
+      }
+    },
+    "namedLists": {
+      "type": "array",
+      "description": "Printed reference lists (Family G named sets) surfaced by the Lists overlay when features.lists is on. Each is a named set the clues refer to by membership.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "films"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string", "description": "Display name, e.g. 'Silent Films'." },
+          "films": { "type": "array", "items": { "type": "string" }, "description": "Exact titles in the set." }
+        }
+      }
+    },
+    "chapters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "startPage", "endPage", "order"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "startPage": { "type": "integer", "minimum": 1 },
+          "endPage": { "type": "integer", "minimum": 1 },
+          "order": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["pageNumber", "blocks"],
+        "additionalProperties": false,
+        "properties": {
+          "pageNumber": {
+            "type": "integer",
+            "description": "Position in the book, and the sort key for the reader's one continuous swipe sequence. BODY pages use the PRINTED page number (>= 1) — the clues do arithmetic on these, so they must match print exactly. FRONT MATTER uses <= 0 (… -2, -1, 0) so it naturally sorts before page 1 without colliding with printed numbers. BACK MATTER (after the last body page — a 'ready to guess', shop/QR, or spoiler page) uses >= 9000. Front/back matter show `label`/`tocTitle` instead of the raw number."
+          },
+          "label": {
+            "type": "string",
+            "description": "Display string shown instead of pageNumber (e.g. 'iii'). Front matter only; back matter typically omits it and relies on tocTitle."
+          },
+          "tocTitle": {
+            "type": "string",
+            "description": "If present, this page is offered as a destination in the table of contents under this name. Front matter pages without one (e.g. the colophon) stay out of the TOC. Chapters are listed automatically from chapters[]."
+          },
+          "layout": {
+            "type": "string",
+            "enum": ["default", "centered"],
+            "description": "'centered' vertically centres the page — for title pages."
+          },
+          "chapterId": {
+            "type": "string",
+            "description": "Required for body pages. Absent for front matter (it belongs to no chapter)."
+          },
+          "blocks": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/block" }
+          }
+        }
+      }
+    },
+    "suspects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "aliases": { "type": "array", "items": { "type": "string" } },
+          "descriptor": { "type": "string", "description": "Human-readable one-liner shown in the suspect-list layout, e.g. 'the botanist', or here 'Irish — Ireland; Scots Gaelic — Scotland'." },
+          "origins": {
+            "type": "array",
+            "description": "Structured form of the descriptor for this book's Delegate Registry: the language(s)/country(ies) this spelling means 'name' in. One spelling can map to several (e.g. 'Name' is English, German and Uyghur).",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "language": { "type": "string" },
+                "country": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "clues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "order", "type", "text", "affects"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "order": { "type": "integer", "minimum": 0 },
+          "type": { "type": "string", "enum": ["physical", "testimony", "alibi", "deduction", "other"] },
+          "text": { "type": "string" },
+          "eliminates": {
+            "type": "boolean",
+            "default": true,
+            "description": "true = this clue rules the affected suspects OUT; false = it points TOWARD them (rare)."
+          },
+          "sealed": {
+            "type": "boolean",
+            "description": "When true, the clue renders in the drawer as a locked 'The Last Word' card (see sealedTitle/sealedNote) until the reader taps Reveal — a deliberately withheld finale clue they open only when they judge themselves down to the final suspects. Honour-system (never auto-detected — design law); the reveal persists per-book in localStorage."
+          },
+          "sealedTitle": {
+            "type": "string",
+            "description": "Heading shown on a sealed clue's locked card (default 'The Last Word')."
+          },
+          "sealedNote": {
+            "type": "string",
+            "description": "Sub-line shown on a sealed clue's locked card, telling the reader when to open it."
+          },
+          "affects": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "suspectIds": { "type": "array", "items": { "type": "string" } },
+              "chapterIds": { "type": "array", "items": { "type": "string" } },
+              "pageRange": {
+                "type": ["object", "null"],
+                "additionalProperties": false,
+                "properties": {
+                  "start": { "type": "integer" },
+                  "end": { "type": "integer" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "answerKey": {
+      "type": "object",
+      "required": ["killerSuspectId"],
+      "additionalProperties": false,
+      "properties": {
+        "killerSuspectId": { "type": "string", "description": "The answer's suspect id. Name is legacy from the pilot/Book One's killer-hunts; for a victim-hunt title (e.g. Book Two) this is just the id of whoever the reader is meant to find — the field is never shown to the reader, only used to check the guess." },
+        "answerCell": {
+          "type": "object",
+          "description": "For picture-icon titles: the answer is a POSITION, not a roster pick. There is no cast to choose from — every cell is an icon — so the reader nominates a cell and the app checks these coordinates. Present alongside killerSuspectId, which still identifies the icon for the reveal. Page/row/col use the reader-facing 1-indexed convention printed in the book.",
+          "required": ["page", "row", "col"],
+          "additionalProperties": false,
+          "properties": {
+            "page": { "type": "integer", "minimum": 1 },
+            "row": { "type": "integer", "minimum": 1 },
+            "col": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "explanation": { "type": "string" },
+        "afterword": {
+          "type": "string",
+          "description": "Optional closing note shown BELOW the explanation on a correct guess, set off by a rule. Where `explanation` answers the puzzle, this is the book talking to a reader who has just won — a sign-off, and the place to open the thread the next title picks up. Blank-line separated paragraphs, like explanation. Per-title on purpose: it names this book's characters, so it must not live in the shared solve-check component."
+        },
+        "signature": { "type": "string", "description": "Optional sign-off line closing the afterword, e.g. \"- CaseAndClue\". Rendered centred below the last afterword paragraph, so it reads as a mark at the foot of a letter rather than another sentence. Independent of signatureImage — either may be set without the other." },
+        "signatureImage": { "type": "string", "description": "Optional logo shown under the signature line. Data URI (data:image/...;base64,...) so it survives the single-file build, like revealImage. Rendered small (7rem max) — it is a mark, not artwork, so keep the source file small: it is base64-inlined into the download and counts against the same size budget." },
+        "revealPage": { "type": "integer" },
+        "revealImage": { "type": "string", "description": "Optional data URI shown on a correct Solve guess, alongside explanation. Self-contained (data:image/...;base64,...) so it survives the single-file build." },
+        "victoryHeading": { "type": "string", "description": "Optional heading shown on a correct guess. Default (absent) = \"Correct!\"." },
+        "victorySub": { "type": "string", "description": "Optional subtext shown on a correct guess, below victoryHeading. May contain the literal placeholder `{name}`, substituted with the answer suspect's name. Default (absent) = \"Congratulations, you found the killer! It was the {name}.\" — a killer-hunt phrasing that does NOT fit a victim-hunt title; those MUST set this explicitly (e.g. \"...you found who's missing! It was the {name}.\"). Set to \"\" explicitly to suppress the line entirely rather than omitting the field, since omitting falls back to the default text." },
+        "wrongGuessText": { "type": "string", "description": "Optional text shown after an incorrect guess. Default (absent) = \"Not the killer. Keep working the clues.\" — again killer-hunt phrasing; victim-hunt titles should set this." },
+        "wrongGuessHint": { "type": "string", "description": "Optional extra sentence appended to wrongGuessText once the reader has tried 3+ times. Default (absent) = \" The Koala is still hoping you get there.\" Set to \"\" explicitly to suppress it rather than omitting the field, since omitting falls back to the default text." },
+        "guessPlaceholder": { "type": "string", "description": "Optional placeholder text for the guess input on the Solve screen. Default (absent) = \"Enter a creature's name…\" — which assumes the cast is creatures and is wrong for any title whose suspects are not animals. Book Three hunts a PLACE, so it must set this explicitly (e.g. \"Enter a place name…\")." },
+        "ctaUrl": { "type": "string", "description": "Optional call-to-action link shown on the WIN screen (below the afterword). When set, a tappable external pill link renders (target=_blank, rel=noopener). Used by the free demo to send a solver to the shop. Absent = no CTA." },
+        "ctaText": { "type": "string", "description": "Optional note shown above the ctaUrl link (e.g. 'If you enjoyed this, check out our other titles.'). Only meaningful alongside ctaUrl." },
+        "ctaLabel": { "type": "string", "description": "Optional label for the ctaUrl link. Default (when ctaUrl is set but this is not) = 'Visit the shop'." }
+      }
+    }
+  },
+  "$defs": {
+    "block": {
+      "type": "object",
+      "required": ["id", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": [
+            "heading", "subtitle", "author", "epigraph", "paragraph", "ornament",
+            "suspect-grid", "suspect-icon-grid", "suspect-registry", "suspect-list-item",
+            "name-list", "clue-callout", "divider", "image", "svg", "link"
+          ],
+          "description": "suspect-grid = a full-page grid of scattered suspect names (this series' core page); reading-order adjacency carries the puzzle's meaning, so it renders as one justified word-flow. suspect-registry = the front-matter delegate list, rendered from `suspectIds` so it can't drift from suspects[]. heading/subtitle/author/epigraph/ornament are front-matter typography, typeset live by the app rather than shipped as images (a PDF page rendered as an image reads as 'a PDF in an app' — pinch-to-zoom, no reflow, no dark mode). svg = baked-in inline markup (e.g. a QR code), rendered black-on-white regardless of theme so it stays scannable. link = an external `<a>` (e.g. a shop URL); use sparingly — back matter only."
+        },
+        "text": {
+          "type": "string",
+          "description": "Plain-text fallback / accessibility text for the whole block."
+        },
+        "runs": {
+          "type": "array",
+          "description": "Ordered inline runs. A block's rendered text is the concatenation of run text. suspect-ref runs are the individually tappable, individually addressable suspect occurrences. Used for prose (paragraph/suspect-list-item); a suspect-grid should use the compact `words` form instead.",
+          "items": { "$ref": "#/$defs/run" }
+        },
+        "words": {
+          "type": "array",
+          "description": "COMPACT suspect-grid encoding: ordered indices into book.suspects[]. Each entry is one tappable occurrence; its occurrenceId is DERIVED as `p{pageNumber}-w{index}` and its suspectId/text come from the referenced suspect. This exists because a grid page is just an ordered list of suspect references — spelling them out as runs repeats type/suspectId/occurrenceId ~87,000 times across a full book (~24MB vs ~0.5MB). Prefer this for suspect-grid; use `runs` only for mixed prose.",
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "cells": {
+          "type": "array",
+          "description": "COMPACT suspect-icon-grid encoding: one [row, col, suspectIndex] triple per cell, row/col 0-indexed. Used by picture-icon titles, where a page is a fixed grid of tiles rather than a justified flow of words, and cells can be absent (a chapter opener's heading occupies part of its first row). occurrenceId is DERIVED as `p{pageNumber}-r{row}-c{col}` — position, not reading order, because unlike `words` these grids are addressed by coordinate: the clues themselves say 'the icon directly below it'.",
+          "items": {
+            "type": "array",
+            "items": { "type": "integer", "minimum": 0 },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "atlas": {
+          "type": "string",
+          "description": "For suspect-icon-grid blocks: filename of this page's sprite atlas, resolved against the title's content directory. NOT inlined as a data URI — a picture-icon book runs to tens of MB of tiles, so atlases are fetched per page turn and such a title is hosted rather than shipped as a single .html."
+        },
+        "tileSize": {
+          "type": "integer",
+          "description": "For suspect-icon-grid blocks: pixel size of one tile within the atlas."
+        },
+        "atlasCols": {
+          "type": "integer",
+          "description": "For suspect-icon-grid blocks: tiles per row in the atlas image. A cell's tile is at index i in the page's `cells` order, so its atlas position is (i % atlasCols, i / atlasCols)."
+        },
+        "suspectId": {
+          "type": "string",
+          "description": "For suspect-list-item blocks: the suspect this row represents."
+        },
+        "names": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "For name-list blocks: a printed reference list (the Register, Wedding Party, Ushers, the Ticket numbers…), rendered as a scannable multi-column list of PLAIN TEXT — reference matter, NOT tappable suspects. Because these are not suspect-refs, a name here (e.g. the killer's, who is on the Register) does not spoil anything and the registry-block killer rule does not apply."
+        },
+        "columns": {
+          "type": "integer",
+          "description": "For name-list blocks: preferred column count (the CSS clamps responsively). Absent = a sensible default from the list length."
+        },
+        "suspectIds": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "For suspect-registry blocks: the delegates to list, IN PRINTED ORDER. Explicit rather than 'all suspects' because the killer is deliberately absent from the printed registry — rendering every suspect would give the puzzle away. Each row is its own markable occurrence (occurrenceId `reg-{suspectId}`), independent of the same name's grid occurrences."
+        },
+        "dropCap": {
+          "type": "boolean",
+          "description": "Render this paragraph with a drop cap (chapter/section openers)."
+        },
+        "src": {
+          "type": "string",
+          "description": "For image blocks: the image source. Prefer a self-contained data URI (data:image/...;base64,...) so it survives the single-file build and file:// opens with no asset pipeline; a normal URL/relative path also works for hosted builds. Use `text` as the alt/fallback. Formats: JPEG/PNG/WebP (NOT HEIC/AVIF — poor Safari-16 support)."
+        },
+        "markup": {
+          "type": "string",
+          "description": "For svg blocks: raw inline SVG markup, baked in at export time (e.g. a QR code). Not a URL/fetch — the markup itself ships in book.json."
+        },
+        "href": {
+          "type": "string",
+          "description": "For link blocks: the URL to open (new tab)."
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": ["type", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "type": "string", "enum": ["text", "suspect-ref", "emphasis", "strong"] },
+        "text": { "type": "string" },
+        "suspectId": { "type": "string", "description": "Required when type = suspect-ref." },
+        "occurrenceId": {
+          "type": "string",
+          "description": "Required when type = suspect-ref. Globally unique id for THIS occurrence, so a single name mention can be addressed independently of the suspect and of other mentions."
+        }
+      }
+    }
+  }
+}

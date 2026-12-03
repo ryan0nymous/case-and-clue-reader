@@ -1,0 +1,11 @@
+{
+  "_note": "PER-TITLE (mostly generic). Adapted from Book Three's back-matter/solve.json: 'place' -> 'name' and 'the hideout' -> 'the killer', since this cast is people. The closing line points at the SHOP rather than at a sequel — this is the free sampler and the page after it is the shop page.",
+  "tocTitle": "The End",
+  "blocks": [
+    {"id": "solve-h", "type": "heading", "text": "THE END"},
+    {"id": "solve-1", "type": "paragraph", "dropCap": true, "text": "Once you have worked through all seven clues correctly, one name alone is left standing. That is the killer!"},
+    {"id": "solve-2", "type": "paragraph", "text": "Tap Solve in the toolbar below and enter the name you believe did it. Get it right and the case is closed."},
+    {"id": "solve-3", "type": "paragraph", "text": "And if seven clues was not enough for you, turn the page. There are far longer cases waiting."},
+    {"id": "solve-orn", "type": "ornament"}
+  ]
+}

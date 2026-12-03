@@ -1,0 +1,36 @@
+{
+  "_note": "SHARED across all Case & Clue titles. Describes the READER APP itself — deliberately title-agnostic (no creatures, no story, and NO assumption about what the reader is hunting). A title includes it by name from its front-matter.manifest.json ({\"shared\": \"how-to-play.json\"}). Edit here once to change it for every book. KEEP IT NEUTRAL: the closing line said 'find the killer!' until 2026-08-06, which shipped in Book Two — a VICTIM hunt — and would have been wrong again for Book Three's location hunt. Say 'close the case', not 'find the killer/victim/…'.",
+  "tocTitle": "How to Play",
+  "blocks": [
+    {"id": "htp-h", "type": "heading", "text": "HOW TO PLAY"},
+    {"id": "htp-lead", "type": "paragraph", "dropCap": true, "text": "This book will present a logic deduction puzzle mystery with one hidden culprit. Your task is simple: read the clues and eliminate \"suspects\" until only one remains."},
+    {"id": "htp-reading", "type": "paragraph", "runs": [
+      {"type": "strong", "text": "Reading."},
+      {"type": "text", "text": " Tap the arrows at the top or use arrow keys on a keyboard to move through pages. Tap the chapter name at top left to open the contents. Instantly jump to any chapter or section of the book."}
+    ]},
+    {"id": "htp-clues", "type": "paragraph", "runs": [
+      {"type": "strong", "text": "The clues."},
+      {"type": "text", "text": " Tap CLUES to open the clue drawer at any point. Pin any one clue, or multiple clues, to the screen while you scroll pages using the star icon."}
+    ]},
+    {"id": "htp-marking", "type": "paragraph", "runs": [
+      {"type": "strong", "text": "Marking suspects."},
+      {"type": "text", "text": " Pick a tool from the bar at the bottom, then tap a name. \"Cross out\" rules a suspect out but keeps the name legible. \"Delete\" fades the entry. Underline and highlight do as they suggest using the chosen colour. To clear a mark tap a name using the same tool to toggle it off."}
+    ]},
+    {"id": "htp-perapp", "type": "paragraph", "text": "Every mark is singular and unique: crossing out one instance of a name does not touch any others."},
+    {"id": "htp-undo", "type": "paragraph", "runs": [
+      {"type": "strong", "text": "Undo and redo."},
+      {"type": "text", "text": " Tap a marked name to remove that mark directly, or step back and forward with the undo arrows in the toolbar. To start fresh, open the contents and choose Start over."}
+    ]},
+    {"id": "htp-notes", "type": "paragraph", "runs": [
+      {"type": "strong", "text": "Notes and bookmarks."},
+      {"type": "text", "text": " Flag the page you are on with a coloured tab to find your way back to it. Bookmarked pages are shown with their colour. Write and keep notes in the scratchpad."}
+    ]},
+    {"id": "htp-exclude", "type": "paragraph", "runs": [
+      {"type": "strong", "text": "Ruling out whole regions."},
+      {"type": "text", "text": " When a clue can eliminate a section of pages or a whole chapter, use the Exclude menu to exclude them."}
+    ]},
+    {"id": "htp-save", "type": "paragraph", "text": "Your progress saves automatically. Close the book and come back whenever you like — it will be exactly as you left it."},
+    {"id": "htp-foot", "type": "epigraph", "text": "Read the clues, eliminate the irrelevant, and close the case!"},
+    {"id": "htp-orn", "type": "ornament"}
+  ]
+}

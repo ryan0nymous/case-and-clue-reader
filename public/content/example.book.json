@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "1.0",
+  "id": "format-illustration",
+  "title": "FORMAT ILLUSTRATION — not pilot content",
+  "meta": { "series": "Mystery Reader", "volume": 0, "difficulty": "easy" },
+  "chapters": [
+    { "id": "ch1", "title": "Chapter One", "startPage": 1, "endPage": 2, "order": 0 }
+  ],
+  "pages": [
+    {
+      "pageNumber": 1,
+      "chapterId": "ch1",
+      "blocks": [
+        { "id": "p1-h1", "type": "heading", "text": "Chapter One" },
+        {
+          "id": "p1-b1",
+          "type": "paragraph",
+          "text": "Among the guests was Mallory Vane, the botanist, and Quinn Ash.",
+          "runs": [
+            { "type": "text", "text": "Among the guests was " },
+            { "type": "suspect-ref", "text": "Mallory Vane", "suspectId": "s-mallory", "occurrenceId": "occ-1" },
+            { "type": "text", "text": ", the botanist, and " },
+            { "type": "suspect-ref", "text": "Quinn Ash", "suspectId": "s-quinn", "occurrenceId": "occ-2" },
+            { "type": "text", "text": "." }
+          ]
+        }
+      ]
+    },
+    {
+      "pageNumber": 2,
+      "chapterId": "ch1",
+      "blocks": [
+        { "id": "p2-h1", "type": "heading", "text": "Suspects" },
+        { "id": "p2-s1", "type": "suspect-list-item", "text": "Mallory Vane — the botanist", "suspectId": "s-mallory" },
+        { "id": "p2-s2", "type": "suspect-list-item", "text": "Quinn Ash — the driver", "suspectId": "s-quinn" }
+      ]
+    }
+  ],
+  "suspects": [
+    { "id": "s-mallory", "name": "Mallory Vane", "descriptor": "the botanist" },
+    { "id": "s-quinn", "name": "Quinn Ash", "descriptor": "the driver" }
+  ],
+  "clues": [
+    {
+      "id": "c1",
+      "order": 0,
+      "type": "physical",
+      "text": "The killer had soil under their fingernails.",
+      "eliminates": false,
+      "affects": { "suspectIds": ["s-mallory"], "chapterIds": [], "pageRange": null }
+    },
+    {
+      "id": "c2",
+      "order": 1,
+      "type": "alibi",
+      "text": "The driver was seen elsewhere at the time of the crime.",
+      "eliminates": true,
+      "affects": { "suspectIds": ["s-quinn"], "chapterIds": [], "pageRange": null }
+    }
+  ],
+  "answerKey": {
+    "killerSuspectId": "s-mallory",
+    "explanation": "Soil under the nails points to the botanist; the driver's alibi clears them.",
+    "revealPage": 2
+  }
+}

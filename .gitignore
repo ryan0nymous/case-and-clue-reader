@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-ssr
+.vite
+*.local
+.env*
+.DS_Store
+.netlify
+data/
+__pycache__/
+*.pyc
+.vscode/*
+!.vscode/extensions.json
+.idea
+npm-debug.log*

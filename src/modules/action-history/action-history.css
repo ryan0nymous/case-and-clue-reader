@@ -1,0 +1,105 @@
+/* action-history — flat CSS (no native nesting; iOS 16.7.16 safe). */
+
+/* Sits inside the mark toolbar's row (see MarkToolbar `leading` slot), not in a bar
+   of its own. Icon-only and narrow so the 5 tools keep the width they need. */
+.undo-group {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 0.2rem;
+  margin-right: 0.15rem;
+}
+
+.undo-btn {
+  width: 32px;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.1);
+  border-radius: 7px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.undo-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* --- Start over (destructive; two-step) ---------------------------------- */
+.reset {
+  font-family: var(--ui-font);
+}
+
+.reset__start {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.86rem;
+  text-align: left;
+  color: var(--color-danger);
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.reset__start:disabled {
+  color: var(--color-ink-dim);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.reset__hint {
+  font-size: 0.66rem;
+  color: var(--color-ink-dim);
+}
+
+.reset__warn {
+  margin: 0.2rem 0.3rem 0.5rem;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+
+.reset__actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.reset__cancel,
+.reset__confirm {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 0.3rem 0.5rem;
+  font-family: var(--ui-font);
+  font-size: 0.8rem;
+  border-radius: 7px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.reset__cancel {
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.18);
+}
+
+.reset__confirm {
+  color: var(--color-on-danger);
+  background: var(--color-danger);
+  border: 0;
+  font-weight: 600;
+}

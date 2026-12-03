@@ -1,0 +1,104 @@
+/* sound module — the only visual it carries is the easter-egg feedback (a wobble +
+   a tiny transient toast). The Sound toggle reuses .theme-toggle styles. */
+
+/* Always-visible music toggle in the header. Icon-only and compact so it sits beside
+   the puzzle-tool buttons; mirrors .lists-button / .clue-button so the header reads as
+   one set. When on, it fills with the accent so its state is obvious at a glance. */
+.music-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  min-width: 34px;
+  padding: 0.25rem 0.4rem;
+  font-size: 0.95rem;
+  line-height: 1;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.14);
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.music-button.is-on {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent) inset;
+}
+
+/* Easter-egg wobble: a quick playful shake of the tapped occurrence. Applied by
+   BookReader adding `.egg-hit` to the element, removed after the animation. */
+@keyframes egg-wobble {
+  0% { transform: rotate(0) scale(1); }
+  20% { transform: rotate(-7deg) scale(1.12); }
+  45% { transform: rotate(6deg) scale(1.12); }
+  70% { transform: rotate(-4deg) scale(1.06); }
+  100% { transform: rotate(0) scale(1); }
+}
+.egg-hit {
+  display: inline-block; /* transforms need a block-ish box; inline text ignores them */
+  animation: egg-wobble 0.5s ease-in-out;
+  color: var(--color-accent);
+}
+
+/* Tiny transient toast: "You spotted Jimothy ×N". Non-blocking, bottom-centered,
+   fades itself out. Pointer-events off so it never intercepts a tap. */
+.egg-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 5.5rem);
+  transform: translateX(-50%) translateY(8px);
+  z-index: 60;
+  pointer-events: none;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid rgba(var(--tint-rgb), 0.35);
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  font-family: var(--ui-font);
+  font-size: 0.8rem;
+  box-shadow: 0 6px 20px rgba(var(--shadow-rgb), 0.35);
+  opacity: 0;
+  animation: egg-toast 1.8s ease forwards;
+}
+@keyframes egg-toast {
+  0% { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  12% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  80% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+}
+
+/* Jimothy bounce overlay: full-screen, above the reader chrome, never intercepts input.
+   The single <img> is transform-driven by rAF (see JimothyBounce.jsx). */
+.jimothy-bounce {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  overflow: hidden;
+}
+.jimothy-bounce__img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 130px;
+  height: auto;
+  will-change: transform, opacity;
+  transition: opacity 0.6s ease;
+  filter: drop-shadow(0 6px 12px rgba(var(--shadow-rgb), 0.4));
+  /* start hidden until the first rAF frame positions it, so it never flashes at 0,0 */
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* keep the accent recolor as feedback, drop the motion; the sound cue still plays */
+  .egg-hit { animation: none; }
+  .egg-toast { animation: egg-toast-static 1.8s ease forwards; }
+  @keyframes egg-toast-static {
+    0% { opacity: 0; }
+    12% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+}

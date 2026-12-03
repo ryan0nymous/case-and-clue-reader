@@ -1,0 +1,318 @@
+/* notes — flat CSS (no native nesting; iOS 16.7.16 safe). Drawer is a plain positioned
+   element + class toggle, NOT <dialog>/popover (Safari 17+). Mirrors clue-overlay. */
+
+/* --- Header button ------------------------------------------------------- */
+.notebook-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 32px;
+  padding: 0.25rem 0.45rem;
+  font-family: var(--ui-font);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.14);
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.notebook-button__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  font-size: 0.65rem;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-radius: 999px;
+}
+
+/* --- Drawer layer -------------------------------------------------------- */
+.notebook-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 52;
+  pointer-events: none;
+}
+
+.notebook-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--shadow-rgb), 0.55);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.notebook-layer.is-open {
+  pointer-events: auto;
+}
+
+.notebook-layer.is-open .notebook-backdrop {
+  opacity: 1;
+}
+
+.notebook-drawer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 82vh;
+  max-height: 82dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border-top: 1px solid rgba(var(--tint-rgb), 0.12);
+  border-radius: 14px 14px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  transform: translateY(100%);
+  transition: transform 240ms ease;
+}
+
+.notebook-layer.is-open .notebook-drawer {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notebook-drawer,
+  .notebook-backdrop {
+    transition: none;
+  }
+}
+
+.notebook-drawer__head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1rem 0.3rem;
+}
+
+.notebook-drawer__title {
+  margin: 0;
+  font-family: var(--reading-font);
+  font-size: 1.2rem;
+  color: var(--color-ink);
+}
+
+.notebook-drawer__close {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.1rem;
+  color: var(--color-ink-dim);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.notebook-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 0 1rem 1rem;
+}
+
+.notebook-section__title {
+  margin: 0.6rem 0 0.3rem;
+  font-family: var(--ui-font);
+  font-size: 0.7rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.notebook-hint {
+  margin: 0 0 0.5rem;
+  font-family: var(--ui-font);
+  font-size: 0.75rem;
+  color: var(--color-ink-dim);
+}
+
+/* Colour swatches — flag the current page. Larger than the highlight swatches, and
+   round like sticky-tab dots. */
+.notebook-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.notebook-swatch {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.notebook-swatch.is-active {
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 2px var(--color-surface) inset;
+}
+
+.notebook-empty {
+  margin: 0 0 0.7rem;
+  font-family: var(--ui-font);
+  font-size: 0.8rem;
+  color: var(--color-ink-dim);
+  font-style: italic;
+}
+
+.notebook-bookmarks {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+
+.notebook-bookmark {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-bottom: 1px solid rgba(var(--tint-rgb), 0.06);
+}
+
+.notebook-bookmark__go {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.3rem 0.2rem;
+  font-family: var(--reading-font);
+  font-size: 0.95rem;
+  color: var(--color-ink);
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.notebook-bookmark__dot {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.notebook-bookmark__label {
+  flex: 1 1 auto;
+}
+
+.notebook-bookmark__remove {
+  flex: 0 0 auto;
+  min-width: 40px;
+  min-height: 40px;
+  font-size: 0.85rem;
+  color: var(--color-ink-dim);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.notebook-undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.7rem;
+  padding: 0.4rem 0.6rem;
+  font-family: var(--ui-font);
+  font-size: 0.78rem;
+  color: var(--color-ink-dim);
+  background: rgba(var(--tint-rgb), 0.05);
+  border-radius: 8px;
+}
+
+.notebook-undo__btn {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0.2rem 0.7rem;
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  background: transparent;
+  border: 1px solid rgba(var(--accent-rgb), 0.4);
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.notebook-scratch {
+  display: block;
+  width: 100%;
+  min-height: 8rem;
+  padding: 0.6rem 0.7rem;
+  font-family: var(--reading-font);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+  background: var(--color-bg);
+  border: 1px solid rgba(var(--tint-rgb), 0.14);
+  border-radius: 10px;
+  resize: vertical;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.notebook-scratch:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+/* --- On-page bookmark tab ------------------------------------------------ */
+.page-bookmark-tab {
+  position: absolute;
+  top: 0.5rem;
+  right: 0;
+  z-index: 15;
+  width: 14px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px 0 0 3px;
+  box-shadow: -1px 1px 4px rgba(var(--shadow-rgb), 0.35);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Ribbon variant (features.bookmarkStyle: "ribbon"): a notched ribbon hanging from the top of
+   the page, just right of centre, short enough to stop above the first entries. */
+.page-bookmark-tab--ribbon {
+  top: -0.2rem;
+  right: auto;
+  left: 50%;
+  margin-left: 2rem;
+  width: 14px;
+  height: 40px;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+}
+
+/* Per-page note markers + the note-only jump list. */
+.notebook-bookmark__note {
+  margin-left: 0.35rem;
+  font-size: 0.8rem;
+}
+.notebook-noted {
+  margin-top: 0.4rem;
+}

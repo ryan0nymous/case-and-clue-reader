@@ -1,0 +1,207 @@
+/* dictionary-page: flat CSS (no native nesting; iOS 16.7.16 safe). Colours come only from the
+   app's theme tokens, so Night and Paper both work with no per-title palette. Fonts come from
+   the title's theme (--reading-font / --heading-font). */
+
+.dict {
+  position: relative;
+  padding: 0.2rem 1.5rem 0.6rem 0;
+  font-family: var(--reading-font);
+  color: var(--color-ink);
+}
+
+.dict-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--heading-font, var(--reading-font));
+  font-size: 0.98rem;
+  letter-spacing: 0.02em;
+}
+
+.dict-rules {
+  height: 4px;
+  margin: 0.2rem 0 0.6rem;
+  border-top: 1.5px solid var(--color-ink);
+  border-bottom: 0.5px solid var(--color-ink);
+}
+
+.dict-cols {
+  display: flex;
+  gap: 0.7rem;
+}
+
+.dict-col {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 0.76rem;
+  line-height: 1.32;
+  /* Ragged right, not justified: two narrow phone columns justify into wide word gaps. */
+  text-align: left;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+
+.dict-col + .dict-col {
+  border-left: 0.5px solid rgba(var(--tint-rgb), 0.35);
+  padding-left: 0.7rem;
+}
+
+.dict-entry {
+  margin: 0 0 0.45rem;
+  padding-left: 0.55rem;
+  text-indent: -0.55rem;
+}
+
+.dict-entry .reader-suspect {
+  font-weight: 600;
+  font-size: 0.86rem;
+  text-indent: 0;
+}
+
+/* A crossed-out headword fades its whole entry (presentation only). Basic :has(), Safari 15.4+. */
+.dict-entry:has(.mark--crossout) {
+  opacity: 0.5;
+}
+
+.dict-pos {
+  font-style: italic;
+}
+
+.dict-ety {
+  color: var(--color-ink-dim);
+}
+
+.dict-sn {
+  font-weight: 600;
+}
+
+.dict-sc {
+  font-variant: small-caps;
+  letter-spacing: 0.04em;
+}
+
+.dict-thumb {
+  position: absolute;
+  right: -0.4rem;
+  width: 1.2rem;
+  height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px 0 0 6px;
+  background: var(--color-ink);
+  color: var(--color-bg);
+  font-family: var(--heading-font, var(--reading-font));
+  font-size: 0.95rem;
+  pointer-events: none;
+}
+
+.dict-opener {
+  position: relative;
+  align-self: stretch; /* the centered page layout would otherwise shrink-wrap the frame */
+  min-height: 28rem;
+  margin: 0.6rem 1.5rem 0.6rem 0;
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 1px solid rgba(var(--tint-rgb), 0.35);
+  outline: 1px solid rgba(var(--tint-rgb), 0.35);
+  outline-offset: -6px;
+  font-family: var(--reading-font);
+}
+
+.dict-opener__orn {
+  color: var(--color-accent);
+  letter-spacing: 0.5em;
+}
+
+.dict-opener__letter {
+  margin: 0.3rem 0;
+  font-family: var(--heading-font, var(--reading-font));
+  font-size: 8rem;
+  line-height: 1;
+}
+
+.dict-opener__title {
+  margin: 0.2rem 0 0.6rem;
+  font-family: var(--heading-font, var(--reading-font));
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+
+.dict-opener__motto {
+  max-width: 16rem;
+  margin: 0 0 0.6rem;
+  font-style: italic;
+  color: var(--color-ink-dim);
+}
+
+.dict-opener .dict-thumb {
+  right: -1.9rem;
+}
+
+/* Worked examples on the rules pages (DictionarySample): real entries in a framed box with the
+   trace highlighted and a dashed marker where the missing word would have been. */
+.dict-sample {
+  margin: 0.4rem 0 1.1rem;
+  padding: 0.6rem 0.8rem 0.5rem;
+  border: 1px solid rgba(var(--tint-rgb), 0.18);
+  border-radius: 6px;
+  background: rgba(var(--tint-rgb), 0.04);
+}
+
+.dict-sample__label {
+  margin: 0 0 0.35rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-dim);
+}
+
+.dict--sample {
+  padding: 0;
+  font-size: 0.86rem;
+  line-height: 1.38;
+}
+
+.dict-sample__head {
+  font-weight: 600;
+}
+
+.dict-sample__hit {
+  background: rgba(var(--accent-rgb), 0.28);
+  color: inherit;
+  padding: 0 0.12em;
+  border-radius: 3px;
+}
+
+.dict-sample__more {
+  margin: 0 0 0.3rem;
+  color: var(--color-ink-dim);
+}
+
+.dict-sample__gap {
+  margin: 0 0 0.45rem;
+  padding: 0.15rem 0.5rem;
+  border: 1px dashed rgba(var(--accent-rgb), 0.7);
+  border-radius: 4px;
+  font-style: italic;
+  font-size: 0.8rem;
+  color: var(--color-accent);
+}
+
+.dict-sample__note {
+  margin: 0.5rem 0 0.35rem;
+  font-style: italic;
+  font-size: 0.8rem;
+  color: var(--color-ink-dim);
+}
+
+.dict-sample__caption {
+  margin: 0.3rem 0 0;
+  font-size: 0.8rem;
+  color: var(--color-ink-dim);
+}

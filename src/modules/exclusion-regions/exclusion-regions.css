@@ -1,0 +1,289 @@
+/* exclusion-regions — flat CSS (no native nesting; iOS 16.7.16 safe). */
+
+/* --- Page wash (over an excluded page) ----------------------------------- */
+.exclusion-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  /* Translucent so the ruled-out names still show through, not a solid cover. */
+  background: rgba(var(--scrim-rgb), 0.62);
+  /* Faint diagonal hatch reinforces "struck out" without hiding the grid. */
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(var(--strike-rgb), 0.06) 0,
+    rgba(var(--strike-rgb), 0.06) 2px,
+    transparent 2px,
+    transparent 11px
+  );
+}
+
+.exclusion-badge {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.9rem 1rem;
+  background: linear-gradient(rgba(var(--scrim-rgb), 0.75), rgba(var(--scrim-rgb), 0));
+}
+
+.exclusion-badge__mark {
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--color-danger);
+  border: 1px solid rgba(var(--danger-rgb), 0.5);
+  border-radius: 4px;
+  padding: 0.2rem 0.6rem;
+}
+
+.exclusion-badge__reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  justify-content: center;
+}
+
+.exclusion-restore {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 34px;
+  padding: 0.2rem 0.6rem;
+  font-family: var(--ui-font);
+  font-size: 0.78rem;
+  color: var(--color-ink);
+  background: rgba(var(--surface-raised-rgb), 0.85);
+  border: 1px solid rgba(var(--tint-rgb), 0.16);
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.exclusion-restore__x {
+  color: var(--color-accent);
+  font-size: 0.9rem;
+}
+
+.exclusion-badge__hint {
+  font-family: var(--ui-font);
+  font-size: 0.62rem;
+  color: var(--color-ink-dim);
+  letter-spacing: 0.04em;
+}
+
+/* --- Header exclude control ---------------------------------------------- */
+.exclude-menu {
+  position: relative;
+}
+
+.exclude-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 32px;
+  padding: 0.25rem 0.45rem;
+  font-family: var(--ui-font);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.14);
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.exclude-button.is-open {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.exclude-button__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  font-size: 0.65rem;
+  color: var(--color-on-danger);
+  background: var(--color-danger);
+  border-radius: 999px;
+}
+
+.exclude-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+/* Pinned to the VIEWPORT, not to the Exclude button — anchoring it to the button
+   (which sits mid-header, not at the right edge) pushed a 20rem panel off the left
+   of the screen. Fixed + left/right insets + margin-left:auto keeps it right-aligned
+   under the button on wide screens while never clipping on a narrow phone. */
+.exclude-panel {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 3.25rem);
+  left: 0.5rem;
+  right: 0.5rem;
+  margin-left: auto;
+  z-index: 61;
+  width: auto;
+  max-width: 21rem;
+  max-height: calc(100dvh - env(safe-area-inset-top) - 4.75rem);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border: 1px solid rgba(var(--tint-rgb), 0.14);
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(var(--shadow-rgb), 0.45);
+  padding: 0.35rem;
+}
+
+.exclude-panel__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.4rem 0.6rem;
+  font-family: var(--ui-font);
+  font-size: 0.9rem;
+  text-align: left;
+  color: var(--color-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.exclude-panel__row:disabled {
+  color: var(--color-ink-dim);
+  opacity: 0.55;
+  cursor: default;
+}
+
+.exclude-panel__meta {
+  font-size: 0.78rem;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.exclude-panel__range {
+  padding: 0.5rem 0.6rem;
+  border-top: 1px solid rgba(var(--tint-rgb), 0.08);
+  margin-top: 0.2rem;
+}
+
+.exclude-panel__range-label {
+  display: block;
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  color: var(--color-ink-dim);
+  margin-bottom: 0.4rem;
+}
+
+.exclude-panel__range-inputs {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.exclude-panel__range-dash {
+  color: var(--color-ink-dim);
+}
+
+.exclude-input {
+  width: 3.6rem;
+  min-height: 40px;
+  padding: 0.3rem 0.5rem;
+  font-size: 1rem; /* >=16px so iOS Safari doesn't zoom on focus */
+  font-family: var(--ui-font);
+  color: var(--color-ink);
+  background: var(--color-bg);
+  border: 1px solid rgba(var(--tint-rgb), 0.18);
+  border-radius: 7px;
+  text-align: center;
+}
+
+.exclude-add {
+  margin-left: auto;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  font-family: var(--ui-font);
+  font-size: 0.85rem;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.exclude-add:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.exclude-panel__active {
+  padding: 0.5rem 0.6rem 0.3rem;
+  border-top: 1px solid rgba(var(--tint-rgb), 0.08);
+  margin-top: 0.2rem;
+}
+
+.exclude-panel__active-title {
+  display: block;
+  font-family: var(--ui-font);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-dim);
+  margin-bottom: 0.35rem;
+}
+
+.exclude-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.exclude-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 32px;
+  padding: 0.2rem 0.55rem;
+  font-family: var(--ui-font);
+  font-size: 0.78rem;
+  color: var(--color-ink);
+  background: rgba(var(--danger-rgb), 0.14);
+  border: 1px solid rgba(var(--danger-rgb), 0.4);
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* "Show only remaining pages" toggle row inside the Exclude panel. */
+.exclude-panel__hide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.exclude-panel__hide.is-active {
+  color: var(--color-accent);
+  font-weight: 600;
+}
